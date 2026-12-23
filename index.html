@@ -1,0 +1,3248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petualangan Membaca 3D - Game Edukasi Anak 3-7 Tahun</title>
+  <!-- Google Fonts: Fredoka & Nunito (Huruf 'a' dan 'g' satu tingkat ramah anak) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       1. ESTETIKA GAME MODERN 3D CLAYMORPHISM & VOLUMETRIC LIGHTING
+       ========================================================================== */
+    :root {
+      --font-main: 'Fredoka', 'Nunito', sans-serif;
+      --clay-shadow-lg: 0 20px 38px -10px rgba(25, 42, 86, 0.22),
+                        0 8px 16px -6px rgba(25, 42, 86, 0.14),
+                        inset 0 6px 12px rgba(255, 255, 255, 0.9),
+                        inset 0 -8px 16px rgba(148, 163, 184, 0.25);
+      --clay-card-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(244, 248, 255, 0.9) 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-main);
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      color: #1E293B;
+      background: radial-gradient(circle at 18% 12%, #FFF9C4 0%, #B3E5FC 32%, #81D4FA 68%, #A5D6A7 100%);
+      position: relative;
+    }
+
+    /* ==========================================================================
+       DUNIA LATAR 3D: PENCAHAYAAN MATAHARI VOLUMETRIK, AWAN 3D & PERBUKITAN
+       ========================================================================== */
+    .world-3d-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Matahari & Sinar Volumetrik Berputar */
+    .volumetric-sun-wrap {
+      position: absolute;
+      top: -110px;
+      left: -90px;
+      width: 440px;
+      height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sunbeams-spin {
+      position: absolute;
+      inset: -120px;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 253, 224, 0.34) 0deg 12deg,
+        rgba(255, 253, 224, 0) 12deg 28deg
+      );
+      border-radius: 50%;
+      animation: spinSunbeams 48s linear infinite;
+      mask-image: radial-gradient(circle, black 25%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle, black 25%, transparent 72%);
+    }
+
+    .sun-orb-3d {
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FFFDE7 0%, #FFF176 45%, #FFB300 100%);
+      box-shadow: 0 0 60px 25px rgba(255, 238, 88, 0.65),
+                  inset 0 -10px 18px rgba(245, 127, 23, 0.45);
+      animation: pulseSun 4.5s ease-in-out infinite;
+    }
+
+    @keyframes spinSunbeams {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Awan 3D Clay dengan Rim Light */
+    .cloud-3d {
+      position: absolute;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E1F5FE 82%, #B3E5FC 100%);
+      box-shadow: 0 14px 24px rgba(2, 136, 209, 0.14),
+                  inset 0 6px 10px #FFFFFF,
+                  inset 0 -6px 12px rgba(129, 212, 250, 0.55);
+      animation: driftCloud linear infinite;
+    }
+    .cloud-3d::before, .cloud-3d::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E1F5FE 90%);
+      box-shadow: inset 0 5px 8px #FFFFFF;
+    }
+    .c3d-1 { width: 170px; height: 54px; top: 9%; left: -200px; animation-duration: 44s; }
+    .c3d-1::before { width: 78px; height: 78px; top: -38px; left: 24px; }
+    .c3d-1::after { width: 58px; height: 58px; top: -25px; left: 86px; }
+
+    .c3d-2 { width: 210px; height: 64px; top: 22%; left: -240px; animation-duration: 58s; animation-delay: -18s; opacity: 0.85; }
+    .c3d-2::before { width: 92px; height: 92px; top: -44px; left: 32px; }
+    .c3d-2::after { width: 70px; height: 70px; top: -28px; left: 112px; }
+
+    .c3d-3 { width: 135px; height: 44px; top: 52%; left: -160px; animation-duration: 49s; animation-delay: -30s; opacity: 0.72; }
+    .c3d-3::before { width: 62px; height: 62px; top: -30px; left: 20px; }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 300px)); }
+    }
+
+    /* Perbukitan 3D Berlapis */
+    .hill-layer-back {
+      position: absolute;
+      bottom: -65px;
+      left: -10%;
+      width: 120%;
+      height: 220px;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(180deg, #A5D6A7 0%, #66BB6A 100%);
+      box-shadow: inset 0 12px 24px rgba(255, 255, 255, 0.55);
+    }
+    .hill-layer-front {
+      position: absolute;
+      bottom: -85px;
+      right: -12%;
+      width: 115%;
+      height: 185px;
+      border-radius: 55% 45% 0 0;
+      background: linear-gradient(180deg, #81C784 0%, #43A047 100%);
+      box-shadow: 0 -8px 20px rgba(27, 94, 32, 0.12), inset 0 10px 20px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Partikel Cahaya Melayang (Ambient Sparkles) */
+    .sparkle-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFFFF 20%, rgba(255, 249, 196, 0) 75%);
+      animation: floatSparkle ease-in-out infinite;
+    }
+    @keyframes floatSparkle {
+      0%, 100% { transform: translateY(0) scale(0.8); opacity: 0.35; }
+      50% { transform: translateY(-28px) scale(1.25); opacity: 0.95; }
+    }
+
+    /* ==========================================================================
+       KOMPONEN KARTU & TOMBOL 3D CLAYMORPHISM + TILT INTERAKTIF
+       ========================================================================== */
+    .clay-panel {
+      background: var(--clay-card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 34px;
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: var(--clay-shadow-lg);
+      position: relative;
+    }
+
+    .tilt-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Kilau Spekular Menyapu saat Hover/Sentuh */
+    .tilt-3d::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -75%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(25deg);
+      pointer-events: none;
+      transition: left 0.55s ease;
+    }
+    .tilt-3d:hover::after, .tilt-3d:active::after {
+      left: 135%;
+    }
+
+    /* Tombol 3D Clay Taktil */
+    .btn-clay {
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 26px;
+      font-family: var(--font-main);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      touch-action: manipulation;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.15s ease;
+    }
+
+    .btn-clay:active:not(:disabled) {
+      transform: translateY(5px) scale(0.96) !important;
+    }
+
+    .clay-yellow {
+      background: linear-gradient(160deg, #FFF176 0%, #FFD54F 55%, #FFB300 100%);
+      color: #4E342E;
+      box-shadow: 0 8px 0 #E68A00, 0 14px 24px rgba(230, 138, 0, 0.3), inset 0 4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-yellow:active:not(:disabled) { box-shadow: 0 2px 0 #E68A00, inset 0 3px 6px rgba(255, 255, 255, 0.7); }
+
+    .clay-blue {
+      background: linear-gradient(160deg, #B3E5FC 0%, #4FC3F7 55%, #039BE5 100%);
+      color: #013A63;
+      box-shadow: 0 8px 0 #0277BD, 0 14px 24px rgba(2, 119, 189, 0.3), inset 0 4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-blue:active:not(:disabled) { box-shadow: 0 2px 0 #0277BD; }
+
+    .clay-green {
+      background: linear-gradient(160deg, #C8E6C9 0%, #81C784 55%, #43A047 100%);
+      color: #103E14;
+      box-shadow: 0 8px 0 #2E7D32, 0 14px 24px rgba(46, 125, 50, 0.3), inset 0 4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-green:active:not(:disabled) { box-shadow: 0 2px 0 #2E7D32; }
+
+    .clay-pink {
+      background: linear-gradient(160deg, #F8BBD0 0%, #F06292 55%, #D81B60 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(136, 14, 79, 0.35);
+      box-shadow: 0 8px 0 #AD1457, 0 14px 24px rgba(173, 20, 87, 0.3), inset 0 4px 8px rgba(255, 255, 255, 0.75);
+    }
+    .clay-pink:active:not(:disabled) { box-shadow: 0 2px 0 #AD1457; }
+
+    .clay-orange {
+      background: linear-gradient(160deg, #FFE0B2 0%, #FFB74D 55%, #FB8C00 100%);
+      color: #432309;
+      box-shadow: 0 8px 0 #EF6C00, 0 14px 24px rgba(239, 108, 0, 0.3), inset 0 4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-orange:active:not(:disabled) { box-shadow: 0 2px 0 #EF6C00; }
+
+    .clay-purple {
+      background: linear-gradient(160deg, #E1BEE7 0%, #BA68C8 55%, #8E24AA 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(74, 20, 140, 0.35);
+      box-shadow: 0 8px 0 #6A1B9A, 0 14px 24px rgba(106, 27, 154, 0.3), inset 0 4px 8px rgba(255, 255, 255, 0.75);
+    }
+    .clay-purple:active:not(:disabled) { box-shadow: 0 2px 0 #6A1B9A; }
+
+    .clay-white {
+      background: linear-gradient(160deg, #FFFFFF 0%, #F1F5F9 100%);
+      color: #334155;
+      box-shadow: 0 7px 0 #CBD5E1, 0 12px 20px rgba(51, 65, 85, 0.12), inset 0 4px 8px #FFFFFF;
+    }
+    .clay-white:active:not(:disabled) { box-shadow: 0 2px 0 #CBD5E1; }
+
+    /* Gelembung 3D Transparan Mengilap (Level 1 Quiz) */
+    .bubble-3d {
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 22%, rgba(79, 195, 247, 0.55) 65%, rgba(2, 136, 209, 0.85) 100%);
+      box-shadow: 0 18px 32px rgba(2, 136, 209, 0.28),
+                  inset 0 8px 16px rgba(255, 255, 255, 0.95),
+                  inset 0 -12px 22px rgba(1, 87, 155, 0.45);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      color: #013A63;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    .bubble-3d.pink-tint {
+      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 22%, rgba(244, 143, 177, 0.6) 65%, rgba(216, 27, 96, 0.85) 100%);
+      box-shadow: 0 18px 32px rgba(216, 27, 96, 0.25), inset 0 8px 16px rgba(255, 255, 255, 0.95), inset 0 -12px 22px rgba(136, 14, 79, 0.4);
+      color: #560728;
+    }
+    .bubble-3d.purple-tint {
+      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 22%, rgba(206, 147, 216, 0.6) 65%, rgba(142, 36, 170, 0.85) 100%);
+      box-shadow: 0 18px 32px rgba(142, 36, 170, 0.25), inset 0 8px 16px rgba(255, 255, 255, 0.95), inset 0 -12px 22px rgba(74, 20, 140, 0.4);
+      color: #380754;
+    }
+
+    /* ==========================================================================
+       ANIMASI MIKRO HIDUP UNTUK ILUSTRASI 3D & INTERAKSI
+       ========================================================================== */
+    @keyframes float3D {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
+    }
+    .anim-float-3d { animation: float3D 3.4s ease-in-out infinite; }
+    .anim-delay-1 { animation-delay: 0.55s; }
+    .anim-delay-2 { animation-delay: 1.1s; }
+
+    @keyframes breathe3D {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.045, 0.965); }
+    }
+    .anim-breathe { transform-origin: center bottom; animation: breathe3D 2.8s ease-in-out infinite; }
+
+    @keyframes swayLeaf {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(7deg); }
+    }
+    .anim-sway { transform-box: fill-box; transform-origin: bottom left; animation: swayLeaf 2.6s ease-in-out infinite; }
+
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+    .anim-blink { transform-box: fill-box; transform-origin: center; animation: blinkEyes 4.2s infinite; }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1, 1) skewX(0deg); }
+      33% { transform: scale(1.06, 0.94) skewX(-3deg); }
+      66% { transform: scale(0.95, 1.07) skewX(3deg); }
+    }
+    .anim-flame { transform-box: fill-box; transform-origin: bottom center; animation: flameFlicker 0.9s ease-in-out infinite; }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(6px) scale(0.85); opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-16px) scale(1.15); opacity: 0.1; }
+    }
+    .anim-bubble-up { animation: bubbleRise 2.4s ease-in-out infinite; }
+
+    @keyframes yoyoBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(14px); }
+    }
+    .anim-yoyo { animation: yoyoBounce 2.2s ease-in-out infinite; }
+
+    @keyframes bouncePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.15) rotate(-2deg); }
+      65% { transform: scale(0.94) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .anim-bounce { animation: bouncePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes wobbleGentle {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      20% { transform: translateX(-10px) rotate(-4deg); }
+      40% { transform: translateX(10px) rotate(4deg); }
+      60% { transform: translateX(-7px) rotate(-2deg); }
+      80% { transform: translateX(7px) rotate(2deg); }
+    }
+    .anim-wobble { animation: wobbleGentle 0.48s ease-in-out; }
+
+    /* Sorot Karaoke 3D (Level 4) */
+    .karaoke-word-3d {
+      display: inline-block;
+      padding: 8px 18px;
+      margin: 5px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      color: #334155;
+      box-shadow: 0 6px 0 #CBD5E1, 0 10px 16px rgba(15, 23, 42, 0.08);
+      border: 2px solid #FFFFFF;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .karaoke-word-3d.active {
+      background: linear-gradient(160deg, #FFF59D 0%, #FFD54F 60%, #FFB300 100%);
+      color: #4E342E;
+      transform: scale(1.22) translateY(-7px);
+      box-shadow: 0 10px 0 #E68A00, 0 18px 28px rgba(255, 179, 0, 0.45);
+      border-color: #FFFDE7;
+    }
+
+    /* Slot Suku Kata 3D Menyala (Level 3) */
+    .syllable-slot-3d.reading {
+      background: linear-gradient(160deg, #FFF59D 0%, #FFD54F 100%) !important;
+      border-color: #FFB300 !important;
+      color: #BF360C !important;
+      transform: scale(1.18) translateY(-6px);
+      box-shadow: 0 10px 0 #E68A00, 0 18px 28px rgba(255, 179, 0, 0.45) !important;
+    }
+
+    /* Cincin Progres Melingkar Parental Gate */
+    .gate-ring-svg {
+      transform: rotate(-90deg);
+    }
+    .gate-ring-circle {
+      stroke-dasharray: 75.4;
+      stroke-dashoffset: 75.4;
+      transition: stroke-dashoffset 0.04s linear;
+    }
+
+    /* Kanvas Konfeti 3D */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kanvas Konfeti 3D -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Dunia Latar 3D: Matahari Volumetrik, Awan 3D, Partikel & Perbukitan -->
+  <div class="world-3d-backdrop" aria-hidden="true">
+    <div class="volumetric-sun-wrap">
+      <div class="sunbeams-spin"></div>
+      <div class="sun-orb-3d"></div>
+    </div>
+
+    <div class="cloud-3d c3d-1"></div>
+    <div class="cloud-3d c3d-2"></div>
+    <div class="cloud-3d c3d-3"></div>
+
+    <!-- Partikel Cahaya Melayang -->
+    <div class="sparkle-dot" style="width:14px;height:14px;top:18%;left:28%;animation-duration:4s;"></div>
+    <div class="sparkle-dot" style="width:10px;height:10px;top:34%;left:76%;animation-duration:5.2s;animation-delay:1s;"></div>
+    <div class="sparkle-dot" style="width:16px;height:16px;top:62%;left:15%;animation-duration:4.6s;animation-delay:2s;"></div>
+    <div class="sparkle-dot" style="width:12px;height:12px;top:48%;left:88%;animation-duration:3.8s;animation-delay:0.5s;"></div>
+
+    <div class="hill-layer-back"></div>
+    <div class="hill-layer-front"></div>
+  </div>
+
+  <!-- Header Navigasi 3D -->
+  <header class="relative z-20 w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <div id="header-left" class="flex items-center gap-2"></div>
+
+    <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+      <!-- Bintang Progres 3D -->
+      <div class="clay-panel !rounded-full px-3.5 sm:px-4 py-1.5 flex items-center gap-2" title="Kumpulkan 5 bintang untuk membuka 1 stiker 3D baru!">
+        <span class="text-xl sm:text-2xl drop-shadow">⭐</span>
+        <div class="flex gap-1" id="star-progress-dots"></div>
+        <span id="total-stars-label" class="font-black text-amber-700 text-sm sm:text-base ml-1">0</span>
+      </div>
+
+      <!-- Buku Koleksi Stiker -->
+      <button id="btn-open-stickers" type="button" class="btn-clay clay-yellow px-3.5 sm:px-4 py-2 text-sm sm:text-base">
+        <span class="text-xl">📒</span>
+        <span class="hidden sm:inline">Stikerku</span>
+        <span id="sticker-badge" class="bg-amber-700 text-white text-xs font-black px-2 py-0.5 rounded-full">0/16</span>
+      </button>
+
+      <!-- Tombol Pengaturan Orang Tua dengan Cincin Progres 2 Detik -->
+      <button id="btn-parental-settings" type="button" class="btn-clay clay-white px-3 py-2 text-sm sm:text-base" title="Tahan 2 detik untuk Pengaturan Orang Tua">
+        <span class="relative inline-flex items-center justify-center w-7 h-7">
+          <svg class="gate-ring-svg w-7 h-7 absolute inset-0" viewBox="0 0 28 28">
+            <circle cx="14" cy="14" r="12" fill="none" stroke="#E2E8F0" stroke-width="3" />
+            <circle id="settings-ring-circle" class="gate-ring-circle" cx="14" cy="14" r="12" fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <span class="text-base">⚙️</span>
+        </span>
+        <span class="hidden md:inline text-xs font-extrabold text-slate-600">Tahan 2d</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Kontainer Utama Permainan -->
+  <main id="app-container" class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 pb-8 pt-1 flex flex-col justify-center"></main>
+
+  <!-- Modal Buku Stiker -->
+  <div id="modal-stickers" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="clay-panel w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 p-4 sm:p-5 flex items-center justify-between border-b-2 border-amber-300">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl sm:text-4xl">🏆</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-amber-950">Buku Koleksi Stiker 3D</h2>
+            <p class="text-xs sm:text-sm font-bold text-amber-900">Kumpulkan 5 bintang untuk membuka 1 stiker baru!</p>
+          </div>
+        </div>
+        <button id="btn-close-stickers" type="button" class="btn-clay clay-pink px-4 py-2 text-base">Tutup ✖</button>
+      </div>
+      <div id="sticker-grid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 bg-amber-50/50"></div>
+    </div>
+  </div>
+
+  <!-- Modal Hadiah Stiker Baru -->
+  <div id="modal-reward" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="clay-panel w-full max-w-md p-6 sm:p-8 text-center">
+      <div class="text-sm font-black uppercase tracking-wider text-amber-700 bg-amber-200/90 inline-block px-4 py-1 rounded-full mb-2">
+        🎉 Hadiah 5 Bintang! 🎉
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-3">Stiker Baru Terbuka!</h2>
+      <div id="reward-sticker-display" class="w-36 h-36 mx-auto my-4 bg-gradient-to-br from-yellow-100 to-amber-200 rounded-[30px] border-4 border-white shadow-lg flex items-center justify-center anim-bounce"></div>
+      <p id="reward-sticker-name" class="text-xl font-black text-amber-900 mb-5"></p>
+      <button id="btn-claim-reward" type="button" class="btn-clay clay-green w-full py-4 text-xl">
+        Simpan ke Buku Stiker! ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Orang Tua -->
+  <div id="modal-settings" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="clay-panel w-full max-w-lg p-6 sm:p-7">
+      <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🛡️</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-800">Pengaturan Orang Tua</h2>
+        </div>
+        <button id="btn-close-settings" type="button" class="btn-clay clay-white px-3 py-1.5 text-sm">Tutup ✖</button>
+      </div>
+
+      <div class="space-y-5 text-left">
+        <div>
+          <label for="voice-select" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+            🗣️ Pilih Suara Pemandu (Text-to-Speech):
+          </label>
+          <select id="voice-select" class="w-full p-3 rounded-2xl border-2 border-sky-300 bg-sky-50 font-bold text-slate-700 focus:outline-none">
+            <option value="">Suara Bahasa Indonesia (Otomatis)</option>
+          </select>
+          <p class="text-xs text-slate-500 mt-1">Tips: Pilih suara berlabel <b>id-ID</b> untuk pelafalan bahasa Indonesia terbaik.</p>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-sm font-extrabold text-slate-700 mb-1">
+            <span>🐢 Kecepatan Suara Pemandu:</span>
+            <span id="rate-value-label" class="text-sky-600">0.90x</span>
+          </div>
+          <input id="voice-rate-slider" type="range" min="0.65" max="1.15" step="0.05" value="0.9" class="w-full accent-sky-500 h-3 rounded-lg cursor-pointer" />
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-100/90 p-3.5 rounded-2xl">
+          <div>
+            <div class="font-extrabold text-slate-800 text-sm">🎵 Efek Suara Synthesizer 3D</div>
+            <div class="text-xs text-slate-500">Suara pop tombol, kilau 3D, nada benar & musik menang</div>
+          </div>
+          <button id="btn-toggle-sfx" type="button" class="btn-clay clay-green px-4 py-2 text-sm">Aktif 🔊</button>
+        </div>
+
+        <button id="btn-test-voice" type="button" class="btn-clay clay-blue w-full py-3 text-base">
+          🔊 Tes Suara Pemandu Sekarang
+        </button>
+
+        <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-semibold">Reset semua bintang & stiker:</span>
+          <button id="btn-reset-progress" type="button" class="btn-clay clay-orange px-3 py-1.5 text-xs">Reset Progres</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Pesan Ramah Anak -->
+  <div id="toast-message" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-bubble" class="bg-slate-800/95 text-white px-6 py-3 rounded-full font-bold text-base sm:text-lg shadow-xl border-2 border-white/25 text-center">
+      Tahan tombol selama 2 detik ya!
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * ARSITEKTUR MODULAR PETUALANGAN MEMBACA 3D:
+     * 1. DATA_MATERI     : Bank data A-Z, suku kata, 20 kosakata bergambar,
+     *                      10 kalimat pendek, dan 16 stiker koleksi.
+     * 2. SVG_3D_ART      : Generator ilustrasi vektor 3D volumetrik dengan
+     *                      radialGradient, rim light, specular highlight, ground
+     *                      shadow, dan animasi mikro hidup untuk A-Z + Maskot.
+     * 3. AUDIO_ENGINE    : Web Speech API (id-ID, anti-duplikasi) + Web Audio
+     *                      synthesizer (pop, sparkle/whoosh, chime, boing, fanfare).
+     * 4. CONFETTI_ENGINE : Mesin partikel konfeti 3D berputar pada HTML5 Canvas.
+     * 5. STATE_GAME      : Manajemen status & penyimpanan progres localStorage.
+     * 6. UI_RENDERER     : Perender layar interaktif, efek 3D tilt & Parental Gate.
+     * ============================================================================
+     */
+
+    /* ==========================================================================
+       1. DATA_MATERI
+       ========================================================================== */
+    const DATA_MATERI = {
+      pujian: [
+        "Hebat sekali!",
+        "Pintar sekali kamu!",
+        "Kamu luar biasa!",
+        "Wah, tepat sekali!",
+        "Keren! Terus semangat ya!",
+        "Bagus sekali!"
+      ],
+
+      // Daftar lengkap 26 huruf A-Z sesuai spesifikasi
+      huruf: [
+        { upper: "A", lower: "a", word: "Apel", tint: "#FFEBEE" },
+        { upper: "B", lower: "b", word: "Bola", tint: "#E3F2FD" },
+        { upper: "C", lower: "c", word: "Ceri", tint: "#FCE4EC" },
+        { upper: "D", lower: "d", word: "Donat", tint: "#FFF3E0" },
+        { upper: "E", lower: "e", word: "Ember", tint: "#E0F7FA" },
+        { upper: "F", lower: "f", word: "Foto", tint: "#F3E5F5" },
+        { upper: "G", lower: "g", word: "Gajah", tint: "#EDE7F6" },
+        { upper: "H", lower: "h", word: "Harimau", tint: "#FFF8E1" },
+        { upper: "I", lower: "i", word: "Ikan", tint: "#E1F5FE" },
+        { upper: "J", lower: "j", word: "Jeruk", tint: "#FFF3E0" },
+        { upper: "K", lower: "k", word: "Kucing", tint: "#F9FBE7" },
+        { upper: "L", lower: "l", word: "Lampu", tint: "#FFFDE7" },
+        { upper: "M", lower: "m", word: "Matahari", tint: "#FFF8E1" },
+        { upper: "N", lower: "n", word: "Nanas", tint: "#F1F8E9" },
+        { upper: "O", lower: "o", word: "Obor", tint: "#FBE9E7" },
+        { upper: "P", lower: "p", word: "Pisang", tint: "#FFFDE7" },
+        { upper: "Q", lower: "q", word: "Quokka", tint: "#EFEBE9" },
+        { upper: "R", lower: "r", word: "Roket", tint: "#E8EAF6" },
+        { upper: "S", lower: "s", word: "Semangka", tint: "#E8F5E9" },
+        { upper: "T", lower: "t", word: "Topi", tint: "#EDE7F6" },
+        { upper: "U", lower: "u", word: "Ular", tint: "#E8F5E9" },
+        { upper: "V", lower: "v", word: "Vas", tint: "#FCE4EC" },
+        { upper: "W", lower: "w", word: "Wortel", tint: "#FFF3E0" },
+        { upper: "X", lower: "x", word: "Xilofon", tint: "#F3E5F5" },
+        { upper: "Y", lower: "y", word: "Yoyo", tint: "#FFEBEE" },
+        { upper: "Z", lower: "z", word: "Zebra", tint: "#ECEFF1" }
+      ],
+
+      konsonan: ["B", "C", "D", "G", "H", "J", "K", "L", "M", "N", "P", "R", "S", "T", "W"],
+      vokal: ["A", "I", "U", "E", "O"],
+
+      // 20 Kosakata Familiar (Level 3) - dipetakan dengan ilustrasi 3D hidup
+      kosakata: [
+        { word: "KUCING", syllables: ["KU", "CING"], artKey: "K", emoji: "🐱", hint: "Hewan berbulu lembut yang mengeong" },
+        { word: "BOLA", syllables: ["BO", "LA"], artKey: "B", emoji: "⚽", hint: "Benda bulat untuk ditendang" },
+        { word: "PISANG", syllables: ["PI", "SANG"], artKey: "P", emoji: "🍌", hint: "Buah kuning melengkung yang manis" },
+        { word: "MOBIL", syllables: ["MO", "BIL"], artKey: null, emoji: "🚗", hint: "Kendaraan beroda empat di jalan" },
+        { word: "BEBEK", syllables: ["BE", "BEK"], artKey: null, emoji: "🦆", hint: "Unggas berparuh lebar suka berenang" },
+        { word: "RUMAH", syllables: ["RU", "MAH"], artKey: null, emoji: "🏠", hint: "Tempat tinggal keluarga kita" },
+        { word: "KUPU-KUPU", syllables: ["KU", "PU", "KU", "PU"], artKey: null, emoji: "🦋", hint: "Serangga bersayap indah di taman" },
+        { word: "JERUK", syllables: ["JE", "RUK"], artKey: "J", emoji: "🍊", hint: "Buah oranye segar kaya vitamin C" },
+        { word: "BALON", syllables: ["BA", "LON"], artKey: null, emoji: "🎈", hint: "Mainan terbang berisi udara warna-warni" },
+        { word: "PAYUNG", syllables: ["PA", "YUNG"], artKey: null, emoji: "☂️", hint: "Pelindung tubuh saat turun hujan" },
+        { word: "MATAHARI", syllables: ["MA", "TA", "HA", "RI"], artKey: "M", emoji: "☀️", hint: "Bersinar hangat di langit siang hari" },
+        { word: "KERETA", syllables: ["KE", "RE", "TA"], artKey: null, emoji: "🚂", hint: "Kendaraan panjang di atas rel" },
+        { word: "APEL", syllables: ["A", "PEL"], artKey: "A", emoji: "🍎", hint: "Buah merah mengilap yang renyah" },
+        { word: "IKAN", syllables: ["I", "KAN"], artKey: "I", emoji: "🐠", hint: "Hewan bersirip yang berenang di air" },
+        { word: "GAJAH", syllables: ["GA", "JAH"], artKey: "G", emoji: "🐘", hint: "Hewan besar berbelalai panjang" },
+        { word: "ROKET", syllables: ["RO", "KET"], artKey: "R", emoji: "🚀", hint: "Pesawat meluncur tinggi ke luar angkasa" },
+        { word: "TOPI", syllables: ["TO", "PI"], artKey: "T", emoji: "🎩", hint: "Dipakai di atas kepala" },
+        { word: "WORTEL", syllables: ["WOR", "TEL"], artKey: "W", emoji: "🥕", hint: "Sayuran oranye kesukaan kelinci" },
+        { word: "SEMANGKA", syllables: ["SE", "MANG", "KA"], artKey: "S", emoji: "🍉", hint: "Buah besar berkulit hijau dan berdaging merah" },
+        { word: "DONAT", syllables: ["DO", "NAT"], artKey: "D", emoji: "🍩", hint: "Kue bulat berlubang dengan glasir manis" }
+      ],
+
+      // 10 Kalimat Pendek (Level 4)
+      kalimat: [
+        {
+          words: ["Ibu", "beli", "buku"],
+          sceneEmojis: ["👩", "🛍️", "📘"],
+          sceneBg: "from-pink-100 via-rose-50 to-amber-100",
+          question: "Apa yang dibeli Ibu?",
+          options: [
+            { label: "Buku", emoji: "📘", correct: true },
+            { label: "Bola", emoji: "⚽", correct: false },
+            { label: "Topi", emoji: "🎩", correct: false }
+          ]
+        },
+        {
+          words: ["Bola", "Budi", "biru"],
+          sceneEmojis: ["👦", "🔵", "⚽"],
+          sceneBg: "from-sky-100 via-blue-50 to-cyan-100",
+          question: "Apa warna bola milik Budi?",
+          options: [
+            { label: "Biru", emoji: "🔵", correct: true },
+            { label: "Merah", emoji: "🔴", correct: false },
+            { label: "Kuning", emoji: "🟡", correct: false }
+          ]
+        },
+        {
+          words: ["Kucing", "minum", "susu"],
+          sceneEmojis: ["🐱", "🥛", "😋"],
+          sceneBg: "from-amber-100 via-yellow-50 to-orange-100",
+          question: "Siapa yang minum susu?",
+          options: [
+            { label: "Kucing", emoji: "🐱", correct: true },
+            { label: "Bebek", emoji: "🦆", correct: false },
+            { label: "Ikan", emoji: "🐠", correct: false }
+          ]
+        },
+        {
+          words: ["Adik", "makan", "apel"],
+          sceneEmojis: ["👶", "🍽️", "🍎"],
+          sceneBg: "from-rose-100 via-pink-50 to-orange-100",
+          question: "Buah apa yang dimakan Adik?",
+          options: [
+            { label: "Apel", emoji: "🍎", correct: true },
+            { label: "Pisang", emoji: "🍌", correct: false },
+            { label: "Jeruk", emoji: "🍊", correct: false }
+          ]
+        },
+        {
+          words: ["Ayah", "cuci", "mobil"],
+          sceneEmojis: ["👨", "💦", "🚗"],
+          sceneBg: "from-cyan-100 via-sky-50 to-blue-100",
+          question: "Apa yang dicuci oleh Ayah?",
+          options: [
+            { label: "Mobil", emoji: "🚗", correct: true },
+            { label: "Kereta", emoji: "🚂", correct: false },
+            { label: "Roket", emoji: "🚀", correct: false }
+          ]
+        },
+        {
+          words: ["Sari", "pakai", "topi"],
+          sceneEmojis: ["👧", "✨", "🎩"],
+          sceneBg: "from-purple-100 via-fuchsia-50 to-indigo-100",
+          question: "Apa yang dipakai oleh Sari?",
+          options: [
+            { label: "Topi", emoji: "🎩", correct: true },
+            { label: "Payung", emoji: "☂️", correct: false },
+            { label: "Balon", emoji: "🎈", correct: false }
+          ]
+        },
+        {
+          words: ["Bebek", "berenang", "riang"],
+          sceneEmojis: ["🦆", "🌊", "☀️"],
+          sceneBg: "from-teal-100 via-emerald-50 to-cyan-100",
+          question: "Hewan apa yang sedang berenang?",
+          options: [
+            { label: "Bebek", emoji: "🦆", correct: true },
+            { label: "Gajah", emoji: "🐘", correct: false },
+            { label: "Zebra", emoji: "🦓", correct: false }
+          ]
+        },
+        {
+          words: ["Rina", "suka", "donat"],
+          sceneEmojis: ["👧", "❤️", "🍩"],
+          sceneBg: "from-orange-100 via-amber-50 to-pink-100",
+          question: "Kue apa yang disuka Rina?",
+          options: [
+            { label: "Donat", emoji: "🍩", correct: true },
+            { label: "Apel", emoji: "🍎", correct: false },
+            { label: "Wortel", emoji: "🥕", correct: false }
+          ]
+        },
+        {
+          words: ["Kelinci", "makan", "wortel"],
+          sceneEmojis: ["🐰", "🌿", "🥕"],
+          sceneBg: "from-lime-100 via-green-50 to-emerald-100",
+          question: "Apa makanan kelinci itu?",
+          options: [
+            { label: "Wortel", emoji: "🥕", correct: true },
+            { label: "Pisang", emoji: "🍌", correct: false },
+            { label: "Ceri", emoji: "🍒", correct: false }
+          ]
+        },
+        {
+          words: ["Roket", "terbang", "tinggi"],
+          sceneEmojis: ["🚀", "🌙", "⭐"],
+          sceneBg: "from-indigo-200 via-purple-100 to-sky-100",
+          question: "Apa yang terbang tinggi ke langit?",
+          options: [
+            { label: "Roket", emoji: "🚀", correct: true },
+            { label: "Mobil", emoji: "🚗", correct: false },
+            { label: "Ember", emoji: "🪣", correct: false }
+          ]
+        }
+      ],
+
+      stiker: [
+        { id: 1, name: "Bintang Emas 3D", emoji: "🌟" },
+        { id: 2, name: "Kucing Pintar", emoji: "🐱" },
+        { id: 3, name: "Kelinci Ceria", emoji: "🐰" },
+        { id: 4, name: "Singa Pemberani", emoji: "🦁" },
+        { id: 5, name: "Panda Lucu", emoji: "🐼" },
+        { id: 6, name: "Burung Hantu 3D", emoji: "🦉" },
+        { id: 7, name: "Lumba-lumba", emoji: "🐬" },
+        { id: 8, name: "Kupu-kupu Indah", emoji: "🦋" },
+        { id: 9, name: "Dino Ramah", emoji: "🦕" },
+        { id: 10, name: "Unicorn Ajaib", emoji: "🦄" },
+        { id: 11, name: "Roket Juara", emoji: "🚀" },
+        { id: 12, name: "Pelangi Harapan", emoji: "🌈" },
+        { id: 13, name: "Piala Membaca", emoji: "🏆" },
+        { id: 14, name: "Mahkota Raja", emoji: "👑" },
+        { id: 15, name: "Lebah Rajin", emoji: "🐝" },
+        { id: 16, name: "Pinguin Gembira", emoji: "🐧" }
+      ]
+    };
+
+    /* ==========================================================================
+       2. SVG_3D_ART: GENERATOR ILUSTRASI 3D VOLUMETRIK HIDUP UNTUK A-Z & MASKOT
+       ========================================================================== */
+    const SVG_3D_ART = {
+      /**
+       * Maskot Burung Hantu 3D Pintar dengan gradien volumetrik, mata berkedip & sayap mengepak
+       */
+      getOwlMascot3D(size = 112) {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="anim-float-3d drop-shadow-lg">
+            <defs>
+              <radialGradient id="owlBody3D" cx="38%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#B39DDB"/>
+                <stop offset="48%" stop-color="#7E57C2"/>
+                <stop offset="100%" stop-color="#4527A0"/>
+              </radialGradient>
+              <radialGradient id="owlBelly3D" cx="42%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="65%" stop-color="#EDE7F6"/>
+                <stop offset="100%" stop-color="#D1C4E9"/>
+              </radialGradient>
+              <linearGradient id="owlBeak3D" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFE082"/>
+                <stop offset="50%" stop-color="#FFB300"/>
+                <stop offset="100%" stop-color="#E65100"/>
+              </linearGradient>
+              <radialGradient id="owlGroundShadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(30,41,59,0.28)"/>
+                <stop offset="100%" stop-color="rgba(30,41,59,0)"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Bayangan Kontak Lantai -->
+            <ellipse cx="75" cy="141" rx="44" ry="7" fill="url(#owlGroundShadow)"/>
+
+            <g class="anim-breathe">
+              <!-- Sayap 3D -->
+              <path d="M26 76 C8 88 14 116 30 120 C35 104 33 88 26 76 Z" fill="url(#owlBody3D)"/>
+              <path d="M124 76 C142 88 136 116 120 120 C115 104 117 88 124 76 Z" fill="url(#owlBody3D)"/>
+
+              <!-- Badan Utama 3D -->
+              <ellipse cx="75" cy="86" rx="48" ry="50" fill="url(#owlBody3D)"/>
+              <!-- Rim Light atas -->
+              <path d="M36 62 C46 42 104 42 114 62" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- Perut 3D -->
+              <ellipse cx="75" cy="96" rx="34" ry="35" fill="url(#owlBelly3D)"/>
+              <path d="M58 86 Q64 93 70 86 M80 86 Q86 93 92 86 M67 101 Q75 109 83 101" stroke="#B39DDB" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- Telinga Bulu 3D -->
+              <path d="M33 45 L22 20 L52 36 Z" fill="#5E35B1"/>
+              <path d="M117 45 L128 20 L98 36 Z" fill="#5E35B1"/>
+
+              <!-- Bingkai Mata 3D -->
+              <circle cx="55" cy="59" r="21" fill="#FFFFFF" stroke="#5E35B1" stroke-width="4"/>
+              <circle cx="95" cy="59" r="21" fill="#FFFFFF" stroke="#5E35B1" stroke-width="4"/>
+
+              <!-- Bola Mata dengan Kedipan Alami -->
+              <g class="anim-blink">
+                <circle cx="57" cy="59" r="10" fill="#1E293B"/>
+                <circle cx="93" cy="59" r="10" fill="#1E293B"/>
+                <circle cx="60" cy="55" r="4" fill="#FFFFFF"/>
+                <circle cx="96" cy="55" r="4" fill="#FFFFFF"/>
+                <circle cx="54" cy="63" r="1.8" fill="rgba(255,255,255,0.75)"/>
+                <circle cx="90" cy="63" r="1.8" fill="rgba(255,255,255,0.75)"/>
+              </g>
+
+              <!-- Paruh 3D -->
+              <path d="M67 70 L83 70 L75 84 Z" fill="url(#owlBeak3D)"/>
+
+              <!-- Topi Wisuda 3D -->
+              <polygon points="75,10 38,25 75,38 112,25" fill="#1E293B"/>
+              <polygon points="75,10 112,25 75,24" fill="#334155"/>
+              <rect x="57" y="30" width="36" height="9" rx="4" fill="#334155"/>
+              <path d="M105 27 L110 44" stroke="#FFD54F" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="110" cy="46" r="4" fill="#FFB300"/>
+            </g>
+
+            <!-- Kaki 3D -->
+            <ellipse cx="57" cy="135" rx="11" ry="5.5" fill="url(#owlBeak3D)"/>
+            <ellipse cx="93" cy="135" rx="11" ry="5.5" fill="url(#owlBeak3D)"/>
+          </svg>
+        `;
+      },
+
+      /**
+       * Generator Ilustrasi 3D Hidup untuk Seluruh 26 Huruf (A-Z)
+       * Menggunakan radialGradient, linearGradient, rim light, specular highlight,
+       * ground shadow, dan animasi mikro SVG/CSS.
+       */
+      getLetterArt(letter, size = 148) {
+        const L = (letter || "A").toUpperCase();
+        const uid = `art3d_${L}_${Math.floor(Math.random() * 10000)}`;
+
+        const scenes = {
+          // A: Apel merah 3D mengilap + kilau cahaya putih + batang kayu + daun bergoyang + bintang
+          A: `
+            <defs>
+              <radialGradient id="${uid}_body" cx="34%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#FF8A80"/>
+                <stop offset="32%" stop-color="#F44336"/>
+                <stop offset="78%" stop-color="#C62828"/>
+                <stop offset="100%" stop-color="#7F0000"/>
+              </radialGradient>
+              <linearGradient id="${uid}_leaf" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#B9F6CA"/>
+                <stop offset="50%" stop-color="#43A047"/>
+                <stop offset="100%" stop-color="#1B5E20"/>
+              </linearGradient>
+              <linearGradient id="${uid}_stem" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8D6E63"/>
+                <stop offset="100%" stop-color="#4E342E"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-breathe">
+              <!-- Batang kayu 3D -->
+              <path d="M77 45 C77 32 84 22 91 20" stroke="url(#${uid}_stem)" stroke-width="8" stroke-linecap="round"/>
+              <!-- Daun hijau bergoyang -->
+              <path class="anim-sway" d="M81 36 C96 20 120 26 116 42 C104 47 89 44 81 36 Z" fill="url(#${uid}_leaf)"/>
+              <!-- Tubuh Apel 3D -->
+              <path d="M80 48 C62 36 34 46 34 78 C34 110 56 130 74 128 C78 127 82 127 86 128 C104 130 126 110 126 78 C126 46 98 36 80 48 Z" fill="url(#${uid}_body)"/>
+              <!-- Cekungan tangkai -->
+              <path d="M64 49 Q80 57 96 49" stroke="#8E0000" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.5"/>
+              <!-- Kilau spekular mengilap -->
+              <ellipse cx="53" cy="67" rx="9" ry="18" transform="rotate(-22 53 67)" fill="rgba(255,255,255,0.72)"/>
+              <circle cx="48" cy="91" r="4.5" fill="rgba(255,255,255,0.55)"/>
+              <!-- Bintang kilau kecil -->
+              <path class="anim-bubble-up" d="M126 42 L129 49 L136 52 L129 55 L126 62 L123 55 L116 52 L123 49 Z" fill="#FFD54F"/>
+            </g>
+          `,
+
+          // B: Bola 3D bulat berdimensi dengan pola pentagon & pantulan cahaya
+          B: `
+            <defs>
+              <radialGradient id="${uid}_ball" cx="32%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="55%" stop-color="#E1F5FE"/>
+                <stop offset="85%" stop-color="#90CAF9"/>
+                <stop offset="100%" stop-color="#42A5F5"/>
+              </radialGradient>
+              <linearGradient id="${uid}_patch" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1E88E5"/>
+                <stop offset="100%" stop-color="#0D47A1"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-float-3d">
+              <circle cx="80" cy="80" r="48" fill="url(#${uid}_ball)"/>
+              <!-- Pentagon 3D -->
+              <polygon points="80,62 97,74 90,94 70,94 63,74" fill="url(#${uid}_patch)"/>
+              <polygon points="80,32 95,43 88,52 72,52 65,43" fill="url(#${uid}_patch)"/>
+              <polygon points="124,68 112,79 106,65 116,52" fill="url(#${uid}_patch)"/>
+              <polygon points="36,68 48,79 54,65 44,52" fill="url(#${uid}_patch)"/>
+              <polygon points="56,120 66,105 52,99 42,110" fill="url(#${uid}_patch)"/>
+              <polygon points="104,120 94,105 108,99 118,110" fill="url(#${uid}_patch)"/>
+              <!-- Gloss highlight -->
+              <ellipse cx="60" cy="54" rx="16" ry="9" transform="rotate(-30 60 54)" fill="rgba(255,255,255,0.75)"/>
+            </g>
+          `,
+
+          // C: Sepasang Ceri 3D mengilap + tangkai melengkung + daun hijau
+          C: `
+            <defs>
+              <radialGradient id="${uid}_cherry" cx="32%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#FF80AB"/>
+                <stop offset="35%" stop-color="#E91E63"/>
+                <stop offset="80%" stop-color="#AD1457"/>
+                <stop offset="100%" stop-color="#560027"/>
+              </radialGradient>
+              <linearGradient id="${uid}_leaf" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#A5D6A7"/>
+                <stop offset="100%" stop-color="#2E7D32"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-sway">
+              <path d="M55 88 Q68 45 96 26 Q98 56 108 94" stroke="#558B2F" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+              <path d="M96 26 C114 18 132 28 124 42 C112 46 100 38 96 26 Z" fill="url(#${uid}_leaf)"/>
+              <!-- Ceri Kiri -->
+              <circle cx="54" cy="102" r="24" fill="url(#${uid}_cherry)"/>
+              <ellipse cx="46" cy="93" rx="6" ry="10" transform="rotate(-25 46 93)" fill="rgba(255,255,255,0.75)"/>
+              <!-- Ceri Kanan -->
+              <circle cx="106" cy="108" r="24" fill="url(#${uid}_cherry)"/>
+              <ellipse cx="98" cy="99" rx="6" ry="10" transform="rotate(-25 98 99)" fill="rgba(255,255,255,0.75)"/>
+            </g>
+          `,
+
+          // D: Donat 3D empuk keemasan dengan glasir stroberi pink & meses warna-warni
+          D: `
+            <defs>
+              <radialGradient id="${uid}_dough" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFE0B2"/>
+                <stop offset="65%" stop-color="#FFB74D"/>
+                <stop offset="100%" stop-color="#E65100"/>
+              </radialGradient>
+              <radialGradient id="${uid}_icing" cx="35%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#FCE4EC"/>
+                <stop offset="40%" stop-color="#F06292"/>
+                <stop offset="100%" stop-color="#C2185B"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <!-- Badan Donat -->
+              <ellipse cx="80" cy="84" rx="52" ry="44" fill="url(#${uid}_dough)"/>
+              <!-- Glasir Pink Mengilap -->
+              <path d="M30 78 C30 50 54 38 80 38 C106 38 130 50 130 78 C126 88 118 82 112 88 C104 95 96 84 86 90 C76 96 66 84 56 90 C46 95 34 88 30 78 Z" fill="url(#${uid}_icing)"/>
+              <!-- Lubang Tengah 3D -->
+              <ellipse cx="80" cy="78" rx="17" ry="13" fill="#FFF8E1" stroke="#E65100" stroke-width="3"/>
+              <!-- Kilau Glasir -->
+              <path d="M46 56 Q68 44 96 48" stroke="rgba(255,255,255,0.75)" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <!-- Meses Warna-warni -->
+              <rect x="52" y="62" width="10" height="4" rx="2" transform="rotate(25 52 62)" fill="#FFEB3B"/>
+              <rect x="98" y="58" width="10" height="4" rx="2" transform="rotate(-20 98 58)" fill="#4FC3F7"/>
+              <rect x="110" y="72" width="10" height="4" rx="2" transform="rotate(40 110 72)" fill="#AED581"/>
+              <rect x="44" y="74" width="10" height="4" rx="2" transform="rotate(-35 44 74)" fill="#FFFFFF"/>
+            </g>
+          `,
+
+          // E: Ember biru 3D berdimensi dengan pegangan & riak air berkilau
+          E: `
+            <defs>
+              <linearGradient id="${uid}_bucket" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#81D4FA"/>
+                <stop offset="35%" stop-color="#29B6F6"/>
+                <stop offset="85%" stop-color="#0277BD"/>
+                <stop offset="100%" stop-color="#01579B"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-float-3d">
+              <!-- Gagang Melengkung -->
+              <path d="M38 56 C38 22 122 22 122 56" stroke="#90A4AE" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <!-- Badan Ember -->
+              <polygon points="38,56 122,56 110,126 50,126" fill="url(#${uid}_bucket)"/>
+              <!-- Bibir Atas & Air -->
+              <ellipse cx="80" cy="56" rx="42" ry="11" fill="#E1F5FE" stroke="#0288D1" stroke-width="3"/>
+              <ellipse cx="80" cy="57" rx="34" ry="7" fill="#4DD0E1"/>
+              <!-- Kilau Samping -->
+              <path d="M50 68 L56 116" stroke="rgba(255,255,255,0.6)" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          `,
+
+          // F: Foto (Kamera pastel 3D lucu dengan lensa kaca berlapis & flash berkedip)
+          F: `
+            <defs>
+              <linearGradient id="${uid}_cam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#CE93D8"/>
+                <stop offset="100%" stop-color="#7B1FA2"/>
+              </linearGradient>
+              <radialGradient id="${uid}_lens" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#80DEEA"/>
+                <stop offset="50%" stop-color="#0288D1"/>
+                <stop offset="100%" stop-color="#1A237E"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <rect x="96" y="34" width="22" height="12" rx="5" fill="#FF8A65"/>
+              <rect x="46" y="36" width="32" height="14" rx="6" fill="#BA68C8"/>
+              <rect x="28" y="46" width="104" height="74" rx="22" fill="url(#${uid}_cam)"/>
+              <rect x="28" y="68" width="104" height="28" fill="#F3E5F5" opacity="0.35"/>
+              <!-- Lensa 3D -->
+              <circle cx="80" cy="83" r="26" fill="#ECEFF1" stroke="#4A148C" stroke-width="4"/>
+              <circle cx="80" cy="83" r="19" fill="url(#${uid}_lens)"/>
+              <circle cx="73" cy="76" r="6" fill="rgba(255,255,255,0.8)"/>
+              <!-- Lampu Kilat -->
+              <circle cx="114" cy="60" r="6" fill="#FFF59D" class="anim-blink"/>
+            </g>
+          `,
+
+          // G: Bayi Gajah 3D menggemaskan dengan telinga besar & belalai terangkat ceria
+          G: `
+            <defs>
+              <radialGradient id="${uid}_ele" cx="38%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#CFD8DC"/>
+                <stop offset="55%" stop-color="#90A4AE"/>
+                <stop offset="100%" stop-color="#546E7A"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <!-- Telinga Besar 3D -->
+              <ellipse cx="40" cy="76" rx="24" ry="30" fill="url(#${uid}_ele)"/>
+              <ellipse cx="42" cy="76" rx="14" ry="20" fill="#F8BBD0"/>
+              <ellipse cx="120" cy="76" rx="24" ry="30" fill="url(#${uid}_ele)"/>
+              <ellipse cx="118" cy="76" rx="14" ry="20" fill="#F8BBD0"/>
+              <!-- Kepala 3D -->
+              <circle cx="80" cy="76" r="36" fill="url(#${uid}_ele)"/>
+              <!-- Mata Berkedip -->
+              <g class="anim-blink">
+                <circle cx="67" cy="68" r="5" fill="#1E293B"/>
+                <circle cx="93" cy="68" r="5" fill="#1E293B"/>
+                <circle cx="68.5" cy="66.5" r="2" fill="#FFFFFF"/>
+                <circle cx="94.5" cy="66.5" r="2" fill="#FFFFFF"/>
+              </g>
+              <!-- Belalai Terangkat Ceria -->
+              <path d="M74 82 Q80 116 106 106 Q116 101 111 91 Q105 84 99 92 Q95 98 86 92" fill="url(#${uid}_ele)" stroke="#607D8B" stroke-width="2"/>
+            </g>
+          `,
+
+          // H: Anak Harimau 3D oranye hangat dengan loreng, pipi merona & kumis
+          H: `
+            <defs>
+              <radialGradient id="${uid}_tiger" cx="38%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FFCC80"/>
+                <stop offset="50%" stop-color="#FB8C00"/>
+                <stop offset="100%" stop-color="#E65100"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <circle cx="44" cy="46" r="15" fill="url(#${uid}_tiger)"/>
+              <circle cx="116" cy="46" r="15" fill="url(#${uid}_tiger)"/>
+              <ellipse cx="80" cy="82" rx="44" ry="40" fill="url(#${uid}_tiger)"/>
+              <!-- Moncong Putih -->
+              <ellipse cx="80" cy="94" rx="22" ry="16" fill="#FFF8E1"/>
+              <!-- Loreng Dahi & Pipi -->
+              <path d="M74 44 L80 56 L86 44 M38 76 L52 80 M122 76 L108 80" stroke="#3E2723" stroke-width="4" stroke-linecap="round"/>
+              <!-- Mata -->
+              <g class="anim-blink">
+                <circle cx="64" cy="74" r="5.5" fill="#1E293B"/>
+                <circle cx="96" cy="74" r="5.5" fill="#1E293B"/>
+                <circle cx="66" cy="72" r="2" fill="#FFFFFF"/>
+                <circle cx="98" cy="72" r="2" fill="#FFFFFF"/>
+              </g>
+              <!-- Hidung & Senyum -->
+              <polygon points="74,86 86,86 80,93" fill="#F06292"/>
+              <path d="M71 98 Q80 105 89 98" stroke="#3E2723" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </g>
+          `,
+
+          // I: Ikan badut/mas 3D cerah dengan sirip berenang & gelembung air naik
+          I: `
+            <defs>
+              <radialGradient id="${uid}_fish" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FFE082"/>
+                <stop offset="45%" stop-color="#FF7043"/>
+                <stop offset="100%" stop-color="#D84315"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-float-3d">
+              <!-- Ekor & Sirip -->
+              <polygon points="116,80 142,56 136,80 142,104" fill="#FFB300"/>
+              <path d="M68 50 Q84 32 96 52 Z" fill="#FFB300"/>
+              <!-- Badan Ikan 3D -->
+              <ellipse cx="76" cy="80" rx="44" ry="30" fill="url(#${uid}_fish)"/>
+              <!-- Belang Putih Ikan Badut -->
+              <path d="M64 52 Q70 80 64 108" stroke="#FFFFFF" stroke-width="9" fill="none"/>
+              <path d="M92 54 Q97 80 92 106" stroke="#FFFFFF" stroke-width="7" fill="none"/>
+              <!-- Mata -->
+              <circle cx="48" cy="74" r="6.5" fill="#FFFFFF"/>
+              <circle cx="46" cy="74" r="3.5" fill="#1E293B"/>
+              <!-- Gelembung Naik -->
+              <circle class="anim-bubble-up" cx="26" cy="62" r="5" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="1.5"/>
+              <circle class="anim-bubble-up" cx="20" cy="44" r="3.5" fill="#B3E5FC" stroke="#FFFFFF" stroke-width="1.5"/>
+            </g>
+          `,
+
+          // J: Jeruk oranye 3D segar dengan daun hijau & kilau hangat
+          J: `
+            <defs>
+              <radialGradient id="${uid}_orange" cx="34%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#FFE082"/>
+                <stop offset="42%" stop-color="#FFA726"/>
+                <stop offset="85%" stop-color="#F57C00"/>
+                <stop offset="100%" stop-color="#E65100"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <circle cx="80" cy="84" r="44" fill="url(#${uid}_orange)"/>
+              <path class="anim-sway" d="M80 40 C94 22 116 26 112 40 C100 45 88 43 80 40 Z" fill="#43A047"/>
+              <ellipse cx="60" cy="64" rx="12" ry="7" transform="rotate(-30 60 64)" fill="rgba(255,255,255,0.68)"/>
+              <!-- Pori Jeruk Halus -->
+              <circle cx="96" cy="96" r="2" fill="#E65100" opacity="0.45"/>
+              <circle cx="104" cy="86" r="2" fill="#E65100" opacity="0.45"/>
+              <circle cx="88" cy="106" r="2" fill="#E65100" opacity="0.45"/>
+            </g>
+          `,
+
+          // K: Anak Kucing 3D lucu dengan telinga bergerak, kumis & mata berkedip
+          K: `
+            <defs>
+              <radialGradient id="${uid}_cat" cx="38%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FFF9C4"/>
+                <stop offset="55%" stop-color="#FFE082"/>
+                <stop offset="100%" stop-color="#FFA000"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <polygon points="38,64 42,26 70,50" fill="url(#${uid}_cat)"/>
+              <polygon points="122,64 118,26 90,50" fill="url(#${uid}_cat)"/>
+              <polygon points="44,58 46,34 64,50" fill="#F8BBD0"/>
+              <polygon points="116,58 114,34 96,50" fill="#F8BBD0"/>
+              <ellipse cx="80" cy="84" rx="44" ry="38" fill="url(#${uid}_cat)"/>
+              <g class="anim-blink">
+                <circle cx="64" cy="78" r="6" fill="#1E293B"/>
+                <circle cx="96" cy="78" r="6" fill="#1E293B"/>
+                <circle cx="66" cy="76" r="2.2" fill="#FFFFFF"/>
+                <circle cx="98" cy="76" r="2.2" fill="#FFFFFF"/>
+              </g>
+              <polygon points="75,88 85,88 80,94" fill="#F06292"/>
+              <path d="M72 98 Q80 104 88 98" stroke="#5D4037" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <!-- Kumis -->
+              <path d="M26 84 L48 86 M26 94 L48 92 M134 84 L112 86 M134 94 L112 92" stroke="#8D6E63" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+          `,
+
+          // L: Bola Lampu 3D kuning bercahaya hangat dengan sinar berdenyut
+          L: `
+            <defs>
+              <radialGradient id="${uid}_bulb" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="45%" stop-color="#FFF59D"/>
+                <stop offset="85%" stop-color="#FDD835"/>
+                <stop offset="100%" stop-color="#F9A825"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-float-3d">
+              <!-- Sinar Cahaya -->
+              <path d="M80 14 L80 24 M26 42 L35 49 M134 42 L125 49 M18 76 L29 76 M142 76 L131 76" stroke="#FFD54F" stroke-width="5" stroke-linecap="round"/>
+              <!-- Kaca Bohlam -->
+              <path d="M52 74 C52 50 64 36 80 36 C96 36 108 50 108 74 C108 88 97 96 95 108 L65 108 C63 96 52 88 52 74 Z" fill="url(#${uid}_bulb)"/>
+              <!-- Ulir Logam -->
+              <rect x="65" y="108" width="30" height="16" rx="6" fill="#90A4AE"/>
+              <path d="M67 114 L93 114 M67 120 L93 120" stroke="#546E7A" stroke-width="3"/>
+              <ellipse cx="67" cy="62" rx="6" ry="12" transform="rotate(-20 67 62)" fill="rgba(255,255,255,0.85)"/>
+            </g>
+          `,
+
+          // M: Matahari emas 3D tersenyum dengan sinar berputar pelan
+          M: `
+            <defs>
+              <radialGradient id="${uid}_sun" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FFFDE7"/>
+                <stop offset="45%" stop-color="#FFD54F"/>
+                <stop offset="100%" stop-color="#FF8F00"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <circle cx="80" cy="80" r="54" fill="none" stroke="#FFB300" stroke-width="10" stroke-dasharray="10 14" stroke-linecap="round"/>
+              <circle cx="80" cy="80" r="38" fill="url(#${uid}_sun)"/>
+              <g class="anim-blink">
+                <circle cx="68" cy="75" r="4.5" fill="#4E342E"/>
+                <circle cx="92" cy="75" r="4.5" fill="#4E342E"/>
+              </g>
+              <path d="M68 88 Q80 99 92 88" stroke="#4E342E" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </g>
+          `,
+
+          // N: Nanas emas 3D bertekstur wajik dengan mahkota daun hijau
+          N: `
+            <defs>
+              <radialGradient id="${uid}_pine" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FFF59D"/>
+                <stop offset="55%" stop-color="#FBC02D"/>
+                <stop offset="100%" stop-color="#E65100"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <!-- Mahkota Daun -->
+              <path class="anim-sway" d="M80 56 L62 24 L76 42 L80 18 L84 42 L98 24 Z" fill="#2E7D32"/>
+              <ellipse cx="80" cy="92" rx="32" ry="40" fill="url(#${uid}_pine)"/>
+              <!-- Pola Wajik -->
+              <path d="M58 74 L102 108 M58 108 L102 74 M64 62 L96 90 M64 90 L96 62" stroke="#E65100" stroke-width="2.5" opacity="0.45"/>
+            </g>
+          `,
+
+          // O: Obor kayu 3D dengan nyala api berlapis yang menari hangat
+          O: `
+            <defs>
+              <linearGradient id="${uid}_torch" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#A1887F"/>
+                <stop offset="100%" stop-color="#4E342E"/>
+              </linearGradient>
+              <linearGradient id="${uid}_fire" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#E65100"/>
+                <stop offset="55%" stop-color="#FF9800"/>
+                <stop offset="100%" stop-color="#FFF59D"/>
+              </linearGradient>
+            </defs>
+            <g>
+              <!-- Api Menari -->
+              <path class="anim-flame" d="M80 18 C98 40 106 58 80 74 C54 58 62 40 80 18 Z" fill="url(#${uid}_fire)"/>
+              <path class="anim-flame" d="M80 34 C90 48 94 58 80 68 C66 58 70 48 80 34 Z" fill="#FFFDE7"/>
+              <!-- Gagang Obor -->
+              <polygon points="64,72 96,72 88,134 72,134" fill="url(#${uid}_torch)"/>
+              <rect x="60" y="68" width="40" height="10" rx="5" fill="#FFB300"/>
+            </g>
+          `,
+
+          // P: Pisang kuning 3D melengkung dengan kilau segar
+          P: `
+            <defs>
+              <linearGradient id="${uid}_banana" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFDE7"/>
+                <stop offset="45%" stop-color="#FFEE58"/>
+                <stop offset="100%" stop-color="#F9A825"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-float-3d">
+              <path d="M44 40 C34 86 68 124 122 108 C126 106 126 98 118 96 C84 96 62 72 56 38 C54 32 46 34 44 40 Z" fill="url(#${uid}_banana)"/>
+              <rect x="44" y="30" width="10" height="10" rx="3" fill="#6D4C41"/>
+              <path d="M54 56 C58 82 78 98 106 98" stroke="rgba(255,255,255,0.75)" stroke-width="5" stroke-linecap="round" fill="none"/>
+            </g>
+          `,
+
+          // Q: Quokka 3D tersenyum ceria dengan pipi merona
+          Q: `
+            <defs>
+              <radialGradient id="${uid}_quokka" cx="38%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#D7CCC8"/>
+                <stop offset="55%" stop-color="#A1887F"/>
+                <stop offset="100%" stop-color="#5D4037"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <circle cx="46" cy="48" r="14" fill="url(#${uid}_quokka)"/>
+              <circle cx="114" cy="48" r="14" fill="url(#${uid}_quokka)"/>
+              <ellipse cx="80" cy="84" rx="42" ry="38" fill="url(#${uid}_quokka)"/>
+              <ellipse cx="56" cy="88" rx="9" ry="6" fill="#F48FB1" opacity="0.7"/>
+              <ellipse cx="104" cy="88" rx="9" ry="6" fill="#F48FB1" opacity="0.7"/>
+              <g class="anim-blink">
+                <circle cx="65" cy="74" r="5.5" fill="#1E293B"/>
+                <circle cx="95" cy="74" r="5.5" fill="#1E293B"/>
+                <circle cx="67" cy="72" r="2" fill="#FFFFFF"/>
+                <circle cx="97" cy="72" r="2" fill="#FFFFFF"/>
+              </g>
+              <ellipse cx="80" cy="84" rx="6" ry="4" fill="#3E2723"/>
+              <path d="M68 94 Q80 106 92 94" stroke="#3E2723" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            </g>
+          `,
+
+          // R: Roket luar angkasa 3D merah-putih dengan jendela kaca bulat & api menyala
+          R: `
+            <defs>
+              <linearGradient id="${uid}_rocket" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="65%" stop-color="#ECEFF1"/>
+                <stop offset="100%" stop-color="#B0BEC5"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-float-3d">
+              <!-- Api Pendorong -->
+              <path class="anim-flame" d="M68 114 L80 142 L92 114 Z" fill="#FF9800"/>
+              <path class="anim-flame" d="M73 114 L80 132 L87 114 Z" fill="#FFF59D"/>
+              <!-- Sirip Merah -->
+              <polygon points="56,90 36,114 58,110" fill="#E53935"/>
+              <polygon points="104,90 124,114 102,110" fill="#E53935"/>
+              <!-- Badan Roket -->
+              <path d="M80 20 C102 44 104 84 98 114 L62 114 C56 84 58 44 80 20 Z" fill="url(#${uid}_rocket)"/>
+              <!-- Moncong Merah -->
+              <path d="M80 20 C90 32 95 42 97 50 L63 50 C65 42 70 32 80 20 Z" fill="#E53935"/>
+              <!-- Jendela Kaca 3D -->
+              <circle cx="80" cy="74" r="14" fill="#4FC3F7" stroke="#E53935" stroke-width="4"/>
+              <circle cx="76" cy="70" r="4" fill="rgba(255,255,255,0.85)"/>
+            </g>
+          `,
+
+          // S: Potongan Semangka 3D segar dengan daging merah mengilap & biji hitam
+          S: `
+            <defs>
+              <radialGradient id="${uid}_melon" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FF8A80"/>
+                <stop offset="55%" stop-color="#E53935"/>
+                <stop offset="100%" stop-color="#B71C1C"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <!-- Kulit Hijau -->
+              <path d="M26 66 A54 54 0 0 0 134 66 Z" fill="#2E7D32"/>
+              <path d="M32 66 A48 48 0 0 0 128 66 Z" fill="#DCEDC8"/>
+              <!-- Daging Merah -->
+              <path d="M37 66 A43 43 0 0 0 123 66 Z" fill="url(#${uid}_melon)"/>
+              <!-- Biji Hitam -->
+              <ellipse cx="64" cy="82" rx="2.5" ry="4.5" fill="#212121"/>
+              <ellipse cx="80" cy="88" rx="2.5" ry="4.5" fill="#212121"/>
+              <ellipse cx="96" cy="82" rx="2.5" ry="4.5" fill="#212121"/>
+            </g>
+          `,
+
+          // T: Topi pesulap/pesta 3D biru-ungu berdimensi dengan pita emas
+          T: `
+            <defs>
+              <linearGradient id="${uid}_hat" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#7E57C2"/>
+                <stop offset="50%" stop-color="#5E35B1"/>
+                <stop offset="100%" stop-color="#311B92"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-float-3d">
+              <polygon points="52,40 108,40 114,104 46,104" fill="url(#${uid}_hat)"/>
+              <rect x="47" y="88" width="66" height="14" rx="4" fill="#FFD54F"/>
+              <ellipse cx="80" cy="106" rx="56" ry="14" fill="#4527A0" stroke="#7E57C2" stroke-width="3"/>
+              <path class="anim-bubble-up" d="M114 34 L117 41 L124 44 L117 47 L114 54 L111 47 L104 44 L111 41 Z" fill="#FFD54F"/>
+            </g>
+          `,
+
+          // U: Ular kecil hijau-emas 3D melingkar ramah dengan mata besar berkedip
+          U: `
+            <defs>
+              <linearGradient id="${uid}_snake" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#AED581"/>
+                <stop offset="55%" stop-color="#66BB6A"/>
+                <stop offset="100%" stop-color="#2E7D32"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-breathe">
+              <path d="M44 112 C44 92 116 92 116 112 C116 126 44 126 44 112 Z" fill="#388E3C"/>
+              <path d="M52 98 C52 78 108 78 108 98" stroke="url(#${uid}_snake)" stroke-width="18" stroke-linecap="round" fill="none"/>
+              <circle cx="80" cy="58" r="22" fill="url(#${uid}_snake)"/>
+              <g class="anim-blink">
+                <circle cx="71" cy="54" r="5" fill="#FFFFFF"/>
+                <circle cx="89" cy="54" r="5" fill="#FFFFFF"/>
+                <circle cx="71" cy="54" r="2.8" fill="#1E293B"/>
+                <circle cx="89" cy="54" r="2.8" fill="#1E293B"/>
+              </g>
+              <path d="M74 66 Q80 71 86 66" stroke="#1B5E20" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            </g>
+          `,
+
+          // V: Vas keramik pastel 3D mengilap dengan bunga mekar bergoyang lembut
+          V: `
+            <defs>
+              <linearGradient id="${uid}_vase" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#F8BBD0"/>
+                <stop offset="45%" stop-color="#F06292"/>
+                <stop offset="100%" stop-color="#AD1457"/>
+              </linearGradient>
+            </defs>
+            <g>
+              <g class="anim-sway">
+                <path d="M80 72 L80 42" stroke="#43A047" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="80" cy="36" r="14" fill="#FF8A65"/>
+                <circle cx="68" cy="34" r="9" fill="#FFD54F"/>
+                <circle cx="92" cy="34" r="9" fill="#FFD54F"/>
+                <circle cx="80" cy="24" r="9" fill="#FFD54F"/>
+                <circle cx="80" cy="36" r="7" fill="#FFF59D"/>
+              </g>
+              <path d="M64 68 L96 68 C108 86 106 116 92 128 L68 128 C54 116 52 86 64 68 Z" fill="url(#${uid}_vase)"/>
+              <ellipse cx="68" cy="94" rx="5" ry="14" fill="rgba(255,255,255,0.65)"/>
+            </g>
+          `,
+
+          // W: Wortel oranye 3D segar bertekstur dengan daun hijau rimbun
+          W: `
+            <defs>
+              <linearGradient id="${uid}_carrot" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFCC80"/>
+                <stop offset="45%" stop-color="#FF7043"/>
+                <stop offset="100%" stop-color="#D84315"/>
+              </linearGradient>
+            </defs>
+            <g class="anim-float-3d">
+              <path class="anim-sway" d="M104 48 L124 24 M106 52 L134 40 M100 44 L108 20" stroke="#43A047" stroke-width="7" stroke-linecap="round"/>
+              <path d="M98 42 C112 52 110 68 94 82 L44 122 C36 128 30 122 36 114 L76 64 C84 52 90 38 98 42 Z" fill="url(#${uid}_carrot)"/>
+              <path d="M74 72 L86 82 M60 88 L70 96" stroke="#BF360C" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+            </g>
+          `,
+
+          // X: Xilofon 3D warna pelangi dengan dua stik pemukul
+          X: `
+            <g class="anim-breathe">
+              <rect x="30" y="44" width="16" height="72" rx="8" fill="#E53935"/>
+              <rect x="52" y="48" width="16" height="64" rx="8" fill="#FB8C00"/>
+              <rect x="74" y="52" width="16" height="56" rx="8" fill="#FDD835"/>
+              <rect x="96" y="56" width="16" height="48" rx="8" fill="#43A047"/>
+              <rect x="118" y="60" width="16" height="40" rx="8" fill="#1E88E5"/>
+              <!-- Stik Pemukul -->
+              <path d="M42 26 L74 52" stroke="#8D6E63" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="75" cy="53" r="6" fill="#FF7043"/>
+            </g>
+          `,
+
+          // Y: Yoyo 3D merah-emas mengilap dengan tali naik-turun lembut
+          Y: `
+            <defs>
+              <radialGradient id="${uid}_yoyo" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FF8A80"/>
+                <stop offset="50%" stop-color="#E53935"/>
+                <stop offset="100%" stop-color="#8E0000"/>
+              </radialGradient>
+            </defs>
+            <g>
+              <path d="M80 14 L80 68" stroke="#90A4AE" stroke-width="4" stroke-linecap="round"/>
+              <g class="anim-yoyo">
+                <circle cx="80" cy="86" r="32" fill="url(#${uid}_yoyo)"/>
+                <circle cx="80" cy="86" r="14" fill="#FFD54F"/>
+                <ellipse cx="68" cy="74" rx="7" ry="12" transform="rotate(-25 68 74)" fill="rgba(255,255,255,0.68)"/>
+              </g>
+            </g>
+          `,
+
+          // Z: Anak Zebra 3D lucu dengan belang hitam-putih & mata berkedip
+          Z: `
+            <defs>
+              <radialGradient id="${uid}_zebra" cx="38%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="65%" stop-color="#ECEFF1"/>
+                <stop offset="100%" stop-color="#B0BEC5"/>
+              </radialGradient>
+            </defs>
+            <g class="anim-breathe">
+              <polygon points="44,60 44,28 66,48" fill="url(#${uid}_zebra)"/>
+              <polygon points="116,60 116,28 94,48" fill="url(#${uid}_zebra)"/>
+              <ellipse cx="80" cy="82" rx="40" ry="42" fill="url(#${uid}_zebra)"/>
+              <!-- Belang Zebra -->
+              <path d="M74 42 L80 56 L86 42 M42 74 L56 78 M118 74 L104 78" stroke="#263238" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="80" cy="102" rx="22" ry="15" fill="#78909C"/>
+              <g class="anim-blink">
+                <circle cx="64" cy="72" r="5.5" fill="#1E293B"/>
+                <circle cx="96" cy="72" r="5.5" fill="#1E293B"/>
+                <circle cx="66" cy="70" r="2" fill="#FFFFFF"/>
+                <circle cx="98" cy="70" r="2" fill="#FFFFFF"/>
+              </g>
+              <path d="M72 104 Q80 110 88 104" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </g>
+          `
+        };
+
+        const content = scenes[L] || scenes.A;
+
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 160 152" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md mx-auto">
+            <defs>
+              <radialGradient id="${uid}_ground" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(15,23,42,0.24)"/>
+                <stop offset="100%" stop-color="rgba(15,23,42,0)"/>
+              </radialGradient>
+            </defs>
+            <!-- Ground Contact Shadow 3D -->
+            <ellipse cx="80" cy="142" rx="44" ry="7" fill="url(#${uid}_ground)"/>
+            ${content}
+          </svg>
+        `;
+      }
+    };
+
+    /* ==========================================================================
+       3. AUDIO_ENGINE (TTS Anti-Duplikasi + Web Audio Synthesizer 3D)
+       ========================================================================== */
+    const AUDIO_ENGINE = {
+      ctx: null,
+      synth: window.speechSynthesis,
+      voices: [],
+      selectedVoiceURI: "",
+      rate: 0.9,
+      pitch: 1.2,
+      sfxEnabled: true,
+
+      init() {
+        const loadVoices = () => {
+          this.voices = this.synth ? this.synth.getVoices() : [];
+          this.populateVoiceDropdown();
+        };
+        loadVoices();
+        if (this.synth && this.synth.onvoiceschanged !== undefined) {
+          this.synth.onvoiceschanged = loadVoices;
+        }
+      },
+
+      ensureAudioContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+
+      populateVoiceDropdown() {
+        const select = document.getElementById("voice-select");
+        if (!select) return;
+        const currentVal = this.selectedVoiceURI;
+        select.innerHTML = `<option value="">Suara Bahasa Indonesia (Otomatis)</option>`;
+
+        const sorted = [...this.voices].sort((a, b) => {
+          const aId = a.lang.toLowerCase().includes("id") ? 0 : 1;
+          const bId = b.lang.toLowerCase().includes("id") ? 0 : 1;
+          return aId - bId;
+        });
+
+        sorted.forEach(voice => {
+          const opt = document.createElement("option");
+          opt.value = voice.voiceURI;
+          const isIndo = voice.lang.toLowerCase().includes("id");
+          opt.textContent = `${isIndo ? "🇮🇩 " : ""}${voice.name} (${voice.lang})`;
+          if (voice.voiceURI === currentVal) opt.selected = true;
+          select.appendChild(opt);
+        });
+      },
+
+      getBestIndonesianVoice() {
+        if (this.selectedVoiceURI) {
+          const found = this.voices.find(v => v.voiceURI === this.selectedVoiceURI);
+          if (found) return found;
+        }
+        return (
+          this.voices.find(v => v.lang.toLowerCase() === "id-id") ||
+          this.voices.find(v => v.lang.toLowerCase().startsWith("id")) ||
+          null
+        );
+      },
+
+      speak(text, options = {}) {
+        if (!this.synth) {
+          if (options.onEnd) setTimeout(options.onEnd, 350);
+          return;
+        }
+        // Selalu batalkan antrean sebelumnya kecuali sedang dalam mode sequence berantai
+        if (options.cancel !== false) {
+          this.synth.cancel();
+        }
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "id-ID";
+        const voice = this.getBestIndonesianVoice();
+        if (voice) utter.voice = voice;
+
+        utter.pitch = options.pitch || this.pitch;
+        utter.rate = options.rate || this.rate;
+
+        if (options.onEnd) utter.onend = options.onEnd;
+        utter.onerror = () => {
+          if (options.onEnd) options.onEnd();
+        };
+
+        this.synth.speak(utter);
+      },
+
+      speakSequence(items, onStep, onComplete) {
+        if (this.synth) this.synth.cancel();
+        let idx = 0;
+
+        const next = () => {
+          if (idx >= items.length) {
+            if (onComplete) onComplete();
+            return;
+          }
+          const current = items[idx];
+          if (onStep) onStep(idx, current);
+          this.speak(current.speech || current, {
+            cancel: false,
+            rate: current.rate || this.rate,
+            onEnd: () => {
+              idx++;
+              setTimeout(next, current.pause || 170);
+            }
+          });
+        };
+        next();
+      },
+
+      praise() {
+        const msg = DATA_MATERI.pujian[Math.floor(Math.random() * DATA_MATERI.pujian.length)];
+        this.speak(msg, { pitch: 1.26 });
+        return msg;
+      },
+
+      // Efek Suara Pop
+      playPop() {
+        if (!this.sfxEnabled) return;
+        this.ensureAudioContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(720, now + 0.085);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      },
+
+      // Efek Suara Sparkle / Whoosh 3D
+      playSparkle() {
+        if (!this.sfxEnabled) return;
+        this.ensureAudioContext();
+        if (!this.ctx) return;
+
+        const freqs = [880, 1174.66, 1396.91, 1760];
+        freqs.forEach((f, i) => {
+          const now = this.ctx.currentTime + i * 0.045;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        });
+      },
+
+      playChime() {
+        if (!this.sfxEnabled) return;
+        this.ensureAudioContext();
+        if (!this.ctx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.08;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        });
+      },
+
+      playBoing() {
+        if (!this.sfxEnabled) return;
+        this.ensureAudioContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.26);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      },
+
+      playFanfare() {
+        if (!this.sfxEnabled) return;
+        this.ensureAudioContext();
+        if (!this.ctx) return;
+
+        const melody = [
+          { f: 523.25, t: 0, d: 0.14 },
+          { f: 659.25, t: 0.14, d: 0.14 },
+          { f: 783.99, t: 0.28, d: 0.14 },
+          { f: 1046.5, t: 0.44, d: 0.45 }
+        ];
+        melody.forEach(n => {
+          const now = this.ctx.currentTime + n.t;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n.f, now);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.d);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + n.d + 0.02);
+        });
+      }
+    };
+
+    /* ==========================================================================
+       4. CONFETTI_ENGINE (Partikel Konfeti 3D Berputar pada HTML5 Canvas)
+       ========================================================================== */
+    const CONFETTI_ENGINE = {
+      launch() {
+        const canvas = document.getElementById("confetti-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ["#FFD54F", "#4FC3F7", "#F06292", "#81C784", "#BA68C8", "#FF8A65"];
+        const pieces = Array.from({ length: 140 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          w: 9 + Math.random() * 9,
+          h: 12 + Math.random() * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: -2.8 + Math.random() * 5.6,
+          vy: 3.2 + Math.random() * 5,
+          rotZ: Math.random() * 360,
+          vRotZ: -6 + Math.random() * 12,
+          flip: Math.random() * Math.PI * 2,
+          vFlip: 0.08 + Math.random() * 0.12
+        }));
+
+        let frame = 0;
+        const animate = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rotZ += p.vRotZ;
+            p.flip += p.vFlip;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotZ * Math.PI) / 180);
+            ctx.scale(1, Math.cos(p.flip)); // Efek rotasi 3D perspektif
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+
+          frame++;
+          if (frame < 190) {
+            requestAnimationFrame(animate);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        };
+        animate();
+      }
+    };
+
+    /* ==========================================================================
+       5. STATE_GAME
+       ========================================================================== */
+    const STATE_GAME = {
+      STORAGE_KEY: "petualangan_membaca_3d_v1",
+      currentScreen: "MENU",
+      stars: 0,
+      unlockedStickers: [],
+
+      l1: {
+        tab: "EXPLORE",
+        selectedLetterIndex: 0,
+        quizTarget: null,
+        quizOptions: [],
+        quizSolved: false
+      },
+      l2: {
+        tab: "COMBINE",
+        selectedConsonant: "B",
+        selectedVowel: "A",
+        quizConsonant: "B",
+        quizTargetSyllable: "BA",
+        quizSolved: false
+      },
+      l3: {
+        wordIndex: 0,
+        placedSyllables: [],
+        poolTiles: [],
+        solved: false
+      },
+      l4: {
+        sentenceIndex: 0,
+        quizAnswered: false
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.stars = parsed.stars || 0;
+            this.unlockedStickers = Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : [];
+            if (parsed.rate) AUDIO_ENGINE.rate = parsed.rate;
+            if (parsed.voiceURI) AUDIO_ENGINE.selectedVoiceURI = parsed.voiceURI;
+            if (typeof parsed.sfxEnabled === "boolean") AUDIO_ENGINE.sfxEnabled = parsed.sfxEnabled;
+          }
+        } catch (e) {
+          console.warn("Gagal memuat progres:", e);
+        }
+      },
+
+      save() {
+        try {
+          localStorage.setItem(
+            this.STORAGE_KEY,
+            JSON.stringify({
+              stars: this.stars,
+              unlockedStickers: this.unlockedStickers,
+              rate: AUDIO_ENGINE.rate,
+              voiceURI: AUDIO_ENGINE.selectedVoiceURI,
+              sfxEnabled: AUDIO_ENGINE.sfxEnabled
+            })
+          );
+        } catch (e) {
+          console.warn("Gagal menyimpan progres:", e);
+        }
+      },
+
+      addStar() {
+        this.stars += 1;
+        this.save();
+        UI_RENDERER.updateHeaderStats();
+
+        if (this.stars % 5 === 0) {
+          this.unlockNextSticker();
+        }
+      },
+
+      unlockNextSticker() {
+        const locked = DATA_MATERI.stiker.filter(s => !this.unlockedStickers.includes(s.id));
+        const chosen = locked.length > 0
+          ? locked[0]
+          : DATA_MATERI.stiker[Math.floor(Math.random() * DATA_MATERI.stiker.length)];
+
+        if (!this.unlockedStickers.includes(chosen.id)) {
+          this.unlockedStickers.push(chosen.id);
+          this.save();
+          UI_RENDERER.updateHeaderStats();
+        }
+
+        setTimeout(() => {
+          AUDIO_ENGINE.playFanfare();
+          CONFETTI_ENGINE.launch();
+          UI_RENDERER.showRewardModal(chosen);
+        }, 700);
+      },
+
+      resetAll() {
+        this.stars = 0;
+        this.unlockedStickers = [];
+        this.save();
+        UI_RENDERER.updateHeaderStats();
+      }
+    };
+
+    /* ==========================================================================
+       6. UI_RENDERER
+       ========================================================================== */
+    const UI_RENDERER = {
+      toastTimer: null,
+
+      init() {
+        this.updateHeaderStats();
+        this.setupGlobalModals();
+        this.setupParentalGateButton(
+          document.getElementById("btn-parental-settings"),
+          document.getElementById("settings-ring-circle"),
+          () => this.openSettingsModal()
+        );
+        this.navigateTo("MENU");
+      },
+
+      showToast(msg) {
+        const toast = document.getElementById("toast-message");
+        const bubble = document.getElementById("toast-bubble");
+        if (!toast || !bubble) return;
+        bubble.textContent = msg;
+        toast.classList.remove("opacity-0", "translate-y-4");
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
+          toast.classList.add("opacity-0", "translate-y-4");
+        }, 2300);
+      },
+
+      /**
+       * Mengaktifkan efek 3D Tilt responsif pada kartu-kartu utama
+       */
+      attach3DTilt(el) {
+        if (!el) return;
+        el.addEventListener("mousemove", (e) => {
+          const rect = el.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          el.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) scale(1.015)`;
+        });
+        el.addEventListener("mouseleave", () => {
+          el.style.transform = "perspective(900px) rotateY(0deg) rotateX(0deg) scale(1)";
+        });
+      },
+
+      /**
+       * Parental Gate dengan Cincin Progres Melingkar (2 Detik)
+       */
+      setupParentalGateButton(btnEl, ringCircleEl, onSuccess) {
+        if (!btnEl) return;
+        let holdTimer = null;
+        let startTime = 0;
+        let animFrame = null;
+        const HOLD_DURATION = 2000;
+        const CIRCUMFERENCE = 75.4;
+
+        const updateRing = () => {
+          const elapsed = Date.now() - startTime;
+          const pct = Math.min(1, elapsed / HOLD_DURATION);
+          if (ringCircleEl) {
+            ringCircleEl.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+          }
+          if (pct < 1) {
+            animFrame = requestAnimationFrame(updateRing);
+          }
+        };
+
+        const startHold = (e) => {
+          if (e.type === "mousedown" && e.button !== 0) return;
+          AUDIO_ENGINE.playPop();
+          startTime = Date.now();
+          animFrame = requestAnimationFrame(updateRing);
+          holdTimer = setTimeout(() => {
+            cancelAnimationFrame(animFrame);
+            if (ringCircleEl) ringCircleEl.style.strokeDashoffset = CIRCUMFERENCE;
+            AUDIO_ENGINE.playChime();
+            onSuccess();
+          }, HOLD_DURATION);
+        };
+
+        const cancelHold = () => {
+          if (holdTimer) {
+            const elapsed = Date.now() - startTime;
+            if (elapsed > 120 && elapsed < HOLD_DURATION) {
+              this.showToast("🔒 Tahan tombol selama 2 detik untuk membuka!");
+            }
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          cancelAnimationFrame(animFrame);
+          if (ringCircleEl) ringCircleEl.style.strokeDashoffset = CIRCUMFERENCE;
+        };
+
+        btnEl.addEventListener("mousedown", startHold);
+        btnEl.addEventListener("touchstart", startHold, { passive: true });
+        btnEl.addEventListener("mouseup", cancelHold);
+        btnEl.addEventListener("mouseleave", cancelHold);
+        btnEl.addEventListener("touchend", cancelHold);
+        btnEl.addEventListener("touchcancel", cancelHold);
+      },
+
+      updateHeaderStats() {
+        const dotsContainer = document.getElementById("star-progress-dots");
+        const totalLabel = document.getElementById("total-stars-label");
+        const badge = document.getElementById("sticker-badge");
+
+        const mod = STATE_GAME.stars % 5;
+        if (dotsContainer) {
+          dotsContainer.innerHTML = "";
+          for (let i = 1; i <= 5; i++) {
+            const dot = document.createElement("span");
+            dot.className = `w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full transition-all ${
+              i <= mod ? "bg-amber-400 scale-110 shadow-sm ring-2 ring-amber-200" : "bg-slate-200"
+            }`;
+            dotsContainer.appendChild(dot);
+          }
+        }
+        if (totalLabel) totalLabel.textContent = STATE_GAME.stars;
+        if (badge) badge.textContent = `${STATE_GAME.unlockedStickers.length}/${DATA_MATERI.stiker.length}`;
+      },
+
+      renderHeaderLeft() {
+        const left = document.getElementById("header-left");
+        if (!left) return;
+
+        if (STATE_GAME.currentScreen === "MENU") {
+          left.innerHTML = `
+            <div class="clay-panel !rounded-full px-3.5 py-1.5 flex items-center gap-2">
+              <span class="text-2xl">🦉</span>
+              <span class="font-black text-sky-950 text-base sm:text-lg tracking-tight">Petualangan Membaca 3D</span>
+            </div>
+          `;
+        } else {
+          left.innerHTML = `
+            <button id="btn-back-menu" type="button" class="btn-clay clay-white px-3.5 sm:px-4 py-2 text-sm sm:text-base" title="Tahan 2 detik untuk kembali ke Menu Utama">
+              <span class="relative inline-flex items-center justify-center w-7 h-7">
+                <svg class="gate-ring-svg w-7 h-7 absolute inset-0" viewBox="0 0 28 28">
+                  <circle cx="14" cy="14" r="12" fill="none" stroke="#E2E8F0" stroke-width="3" />
+                  <circle id="menu-ring-circle" class="gate-ring-circle" cx="14" cy="14" r="12" fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round" />
+                </svg>
+                <span class="text-base">🏝️</span>
+              </span>
+              <span class="font-extrabold">Menu Utama</span>
+              <span class="text-[11px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full">Tahan 2d</span>
+            </button>
+          `;
+          this.setupParentalGateButton(
+            document.getElementById("btn-back-menu"),
+            document.getElementById("menu-ring-circle"),
+            () => this.navigateTo("MENU")
+          );
+        }
+      },
+
+      navigateTo(screen) {
+        if (AUDIO_ENGINE.synth) AUDIO_ENGINE.synth.cancel();
+        AUDIO_ENGINE.playSparkle();
+        STATE_GAME.currentScreen = screen;
+        this.renderHeaderLeft();
+
+        if (screen === "MENU") this.renderMenu();
+        else if (screen === "LEVEL_1") this.renderLevel1();
+        else if (screen === "LEVEL_2") this.renderLevel2();
+        else if (screen === "LEVEL_3") this.renderLevel3();
+        else if (screen === "LEVEL_4") this.renderLevel4();
+      },
+
+      /* ========================================================================
+         LAYAR MENU UTAMA 3D (PETA 4 PULAU BELAJAR)
+         ======================================================================== */
+      renderMenu() {
+        const app = document.getElementById("app-container");
+        app.innerHTML = `
+          <div class="w-full max-w-5xl mx-auto flex flex-col items-center text-center py-2">
+            <!-- Hero Banner 3D dengan Maskot Burung Hantu 3D -->
+            <div class="clay-panel tilt-3d flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mb-5 sm:mb-7 px-6 py-4">
+              ${SVG_3D_ART.getOwlMascot3D(104)}
+              <div class="text-center sm:text-left">
+                <span class="inline-block bg-amber-200 text-amber-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full mb-1 shadow-sm">
+                  ✨ Dunia 3D • Usia 3 – 7 Tahun ✨
+                </span>
+                <h1 class="text-2xl sm:text-4xl font-black text-slate-800 leading-tight">
+                  Petualangan Membaca 3D
+                </h1>
+                <p class="text-slate-600 font-bold text-sm sm:text-base mt-0.5">
+                  Pilih pulau petualanganmu di bawah ini ya!
+                </p>
+              </div>
+              <button id="btn-greet-owl" type="button" class="btn-clay clay-yellow px-5 py-3 text-base sm:ml-2">
+                🔊 Sapa
+              </button>
+            </div>
+
+            <!-- Grid 4 Pulau Belajar 3D -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full">
+              <button type="button" data-level="LEVEL_1" class="island-card tilt-3d btn-clay clay-blue p-5 sm:p-6 flex flex-col items-center text-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                  <span class="bg-white/95 text-sky-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">PULAU 1</span>
+                  <span class="text-3xl sm:text-4xl anim-float-3d">🏝️</span>
+                </div>
+                <div class="text-5xl sm:text-6xl my-2 font-black tracking-wider bg-white/35 px-6 py-2.5 rounded-3xl shadow-inner">
+                  Aa Bb
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black mt-1">Kenal Huruf (A–Z)</h2>
+                <p class="text-xs sm:text-sm font-bold opacity-90 mt-1">Kartu 3D hidup & tangkap gelembung huruf!</p>
+              </button>
+
+              <button type="button" data-level="LEVEL_2" class="island-card tilt-3d btn-clay clay-green p-5 sm:p-6 flex flex-col items-center text-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                  <span class="bg-white/95 text-emerald-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">PULAU 2</span>
+                  <span class="text-3xl sm:text-4xl anim-float-3d anim-delay-1">🌋</span>
+                </div>
+                <div class="text-4xl sm:text-5xl my-2 font-black bg-white/35 px-6 py-3 rounded-3xl shadow-inner">
+                  B + A = BA
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black mt-1">Rangkai Suku Kata</h2>
+                <p class="text-xs sm:text-sm font-bold opacity-90 mt-1">Gabungkan balok 3D konsonan & vokal!</p>
+              </button>
+
+              <button type="button" data-level="LEVEL_3" class="island-card tilt-3d btn-clay clay-orange p-5 sm:p-6 flex flex-col items-center text-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                  <span class="bg-white/95 text-orange-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">PULAU 3</span>
+                  <span class="text-3xl sm:text-4xl anim-float-3d anim-delay-2">🎪</span>
+                </div>
+                <div class="text-4xl sm:text-5xl my-2 font-black bg-white/40 px-6 py-2.5 rounded-3xl shadow-inner flex items-center gap-2">
+                  <span>🐱</span> <span>KU-CING</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black mt-1">Susun Kata Bergambar</h2>
+                <p class="text-xs sm:text-sm font-bold opacity-90 mt-1">Susun potongan suku kata sesuai gambar 3D!</p>
+              </button>
+
+              <button type="button" data-level="LEVEL_4" class="island-card tilt-3d btn-clay clay-pink p-5 sm:p-6 flex flex-col items-center text-center">
+                <div class="w-full flex items-center justify-between mb-2">
+                  <span class="bg-white/95 text-pink-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">PULAU 4</span>
+                  <span class="text-3xl sm:text-4xl anim-float-3d">🏰</span>
+                </div>
+                <div class="text-3xl sm:text-4xl my-2 font-black bg-white/25 px-6 py-3 rounded-3xl shadow-inner">
+                  📖 Ibu beli buku
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black mt-1">Baca Kalimat Pendek</h2>
+                <p class="text-xs sm:text-sm font-bold opacity-90 mt-1">Baca cerita karaoke 3D & jawab tebakannya!</p>
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll(".tilt-3d").forEach(el => this.attach3DTilt(el));
+
+        document.getElementById("btn-greet-owl").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          AUDIO_ENGINE.speak("Halo adik pintar! Selamat datang di Petualangan Membaca tiga D. Ayo pilih pulau yang ingin kamu mainkan!");
+        });
+
+        document.querySelectorAll(".island-card").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            AUDIO_ENGINE.playPop();
+            this.navigateTo(btn.getAttribute("data-level"));
+          });
+        });
+      },
+
+      /* ========================================================================
+         LEVEL 1: KENAL HURUF (A-Z) DENGAN ILUSTRASI 3D HIDUP & GELEMBUNG 3D
+         ======================================================================== */
+      renderLevel1() {
+        const app = document.getElementById("app-container");
+        const isExplore = STATE_GAME.l1.tab === "EXPLORE";
+
+        app.innerHTML = `
+          <div class="w-full max-w-5xl mx-auto flex flex-col gap-4">
+            <div class="clay-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-3xl">🏝️</span>
+                <div>
+                  <h2 class="text-lg sm:text-2xl font-black text-sky-950">Level 1: Kenal Huruf A–Z</h2>
+                  <p class="text-xs sm:text-sm font-bold text-slate-500">Sentuh kartu huruf 3D untuk mendengar bunyinya!</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button id="l1-tab-explore" type="button" class="btn-clay ${isExplore ? "clay-blue" : "clay-white"} px-4 py-2.5 text-sm sm:text-base">
+                  🔤 Kartu Huruf 3D
+                </button>
+                <button id="l1-tab-quiz" type="button" class="btn-clay ${!isExplore ? "clay-yellow" : "clay-white"} px-4 py-2.5 text-sm sm:text-base">
+                  🫧 Gelembung 3D
+                </button>
+              </div>
+            </div>
+
+            <div id="l1-content"></div>
+          </div>
+        `;
+
+        document.getElementById("l1-tab-explore").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          STATE_GAME.l1.tab = "EXPLORE";
+          this.renderLevel1();
+        });
+
+        document.getElementById("l1-tab-quiz").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          STATE_GAME.l1.tab = "QUIZ";
+          this.prepareL1Quiz();
+          this.renderLevel1();
+        });
+
+        if (isExplore) {
+          this.renderL1Explore();
+        } else {
+          if (!STATE_GAME.l1.quizTarget) this.prepareL1Quiz();
+          this.renderL1Quiz();
+        }
+      },
+
+      renderL1Explore() {
+        const container = document.getElementById("l1-content");
+        const item = DATA_MATERI.huruf[STATE_GAME.l1.selectedLetterIndex];
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Kartu Utama 3D Huruf & Ilustrasi 3D Hidup -->
+            <div class="lg:col-span-5 clay-panel p-5 sm:p-6 flex flex-col items-center justify-between text-center" style="background: linear-gradient(155deg, #FFFFFF 0%, ${item.tint} 100%);">
+              <div class="w-full flex justify-between items-center">
+                <span class="bg-white/95 px-3 py-1 rounded-full text-xs font-black text-slate-600 shadow-sm">
+                  Huruf ke-${STATE_GAME.l1.selectedLetterIndex + 1} / 26
+                </span>
+                <button id="l1-speak-card" type="button" class="btn-clay clay-yellow px-4 py-2 text-base">
+                  Dengar Lagi 🔊
+                </button>
+              </div>
+
+              <div id="l1-big-card" class="tilt-3d my-4 w-full bg-white/95 rounded-[30px] p-5 shadow-lg border-4 border-white cursor-pointer">
+                <div class="text-6xl sm:text-7xl font-black text-sky-700 leading-none tracking-wide drop-shadow-sm">
+                  ${item.upper}${item.lower}
+                </div>
+                <div class="my-3 flex items-center justify-center">
+                  ${SVG_3D_ART.getLetterArt(item.upper, 152)}
+                </div>
+                <div class="text-2xl sm:text-3xl font-black text-slate-800">
+                  <span class="text-rose-600 underline decoration-4">${item.word[0]}</span>${item.word.slice(1)}
+                </div>
+              </div>
+
+              <div class="flex gap-3 w-full">
+                <button id="l1-prev" type="button" class="btn-clay clay-white flex-1 py-3 text-base sm:text-lg">⬅️ Sebelumnya</button>
+                <button id="l1-next" type="button" class="btn-clay clay-green flex-1 py-3 text-base sm:text-lg">Berikutnya ➡️</button>
+              </div>
+            </div>
+
+            <!-- Papan Alfabet A-Z 3D -->
+            <div class="lg:col-span-7 clay-panel p-4 sm:p-5 flex flex-col justify-center">
+              <div class="grid grid-cols-5 sm:grid-cols-7 gap-2 sm:gap-2.5">
+                ${DATA_MATERI.huruf.map((h, idx) => {
+                  const active = idx === STATE_GAME.l1.selectedLetterIndex;
+                  return `
+                    <button type="button" data-idx="${idx}" class="l1-grid-btn btn-clay ${active ? "clay-blue scale-105" : "clay-white"} py-2.5 sm:py-3 text-lg sm:text-xl font-black">
+                      ${h.upper}${h.lower}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        this.attach3DTilt(document.getElementById("l1-big-card"));
+
+        // Anti-Duplikasi Suara: hanya bacakan 1 huruf tunggal + kata contohnya
+        const speakSingleLetter = (letterObj) => {
+          const card = document.getElementById("l1-big-card");
+          if (card) {
+            card.classList.remove("anim-bounce");
+            void card.offsetWidth;
+            card.classList.add("anim-bounce");
+          }
+          if (AUDIO_ENGINE.synth) AUDIO_ENGINE.synth.cancel();
+          AUDIO_ENGINE.speak(`${letterObj.upper}... ${letterObj.word}`, { cancel: true });
+        };
+
+        document.getElementById("l1-speak-card").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          speakSingleLetter(item);
+        });
+
+        document.getElementById("l1-big-card").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          speakSingleLetter(item);
+        });
+
+        document.getElementById("l1-prev").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          STATE_GAME.l1.selectedLetterIndex = (STATE_GAME.l1.selectedLetterIndex - 1 + 26) % 26;
+          this.renderL1Explore();
+          speakSingleLetter(DATA_MATERI.huruf[STATE_GAME.l1.selectedLetterIndex]);
+        });
+
+        document.getElementById("l1-next").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          STATE_GAME.l1.selectedLetterIndex = (STATE_GAME.l1.selectedLetterIndex + 1) % 26;
+          this.renderL1Explore();
+          speakSingleLetter(DATA_MATERI.huruf[STATE_GAME.l1.selectedLetterIndex]);
+        });
+
+        document.querySelectorAll(".l1-grid-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            AUDIO_ENGINE.playPop();
+            STATE_GAME.l1.selectedLetterIndex = Number(btn.getAttribute("data-idx"));
+            this.renderL1Explore();
+            speakSingleLetter(DATA_MATERI.huruf[STATE_GAME.l1.selectedLetterIndex]);
+          });
+        });
+      },
+
+      prepareL1Quiz() {
+        const shuffled = [...DATA_MATERI.huruf].sort(() => Math.random() - 0.5);
+        STATE_GAME.l1.quizTarget = shuffled[0];
+        STATE_GAME.l1.quizOptions = [shuffled[0], shuffled[1], shuffled[2]].sort(() => Math.random() - 0.5);
+        STATE_GAME.l1.quizSolved = false;
+      },
+
+      renderL1Quiz() {
+        const container = document.getElementById("l1-content");
+        const target = STATE_GAME.l1.quizTarget;
+        const options = STATE_GAME.l1.quizOptions;
+        const tints = ["", "pink-tint", "purple-tint"];
+
+        container.innerHTML = `
+          <div class="clay-panel p-6 sm:p-8 text-center flex flex-col items-center">
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-3">
+              <h3 class="text-2xl sm:text-4xl font-black text-slate-800">
+                Ayo cari huruf <span class="inline-block bg-amber-300 text-amber-950 px-4 py-1 rounded-2xl border-2 border-white shadow-md">${target.upper}</span> !
+              </h3>
+              <button id="l1-quiz-replay" type="button" class="btn-clay clay-yellow px-5 py-3 text-lg">
+                Dengar Lagi 🔊
+              </button>
+            </div>
+
+            <div class="flex items-center justify-center gap-2 text-slate-600 font-bold text-sm sm:text-base mb-6">
+              <span>Petunjuk: Huruf awal dari kata <b>${target.word}</b></span>
+            </div>
+
+            <!-- 3 Gelembung 3D Transparan Mengilap -->
+            <div class="grid grid-cols-3 gap-4 sm:gap-8 w-full max-w-2xl my-2">
+              ${options.map((opt, idx) => `
+                <button type="button" data-letter="${opt.upper}" class="l1-bubble-btn bubble-3d ${tints[idx]} aspect-square flex flex-col items-center justify-center anim-float-3d anim-delay-${idx} cursor-pointer active:scale-95 transition-transform">
+                  <span class="text-5xl sm:text-7xl font-black">${opt.upper}${opt.lower}</span>
+                </button>
+              `).join("")}
+            </div>
+
+            <div id="l1-quiz-feedback" class="mt-6 min-h-[56px] flex items-center justify-center"></div>
+          </div>
+        `;
+
+        const askQuestion = () => {
+          AUDIO_ENGINE.speak(`Ayo cari huruf ${target.upper}! Seperti pada kata ${target.word}.`);
+        };
+        setTimeout(askQuestion, 150);
+
+        document.getElementById("l1-quiz-replay").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          askQuestion();
+        });
+
+        document.querySelectorAll(".l1-bubble-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (STATE_GAME.l1.quizSolved) return;
+            const picked = btn.getAttribute("data-letter");
+            const fb = document.getElementById("l1-quiz-feedback");
+
+            if (picked === target.upper) {
+              STATE_GAME.l1.quizSolved = true;
+              AUDIO_ENGINE.playChime();
+              btn.classList.add("anim-bounce", "ring-8", "ring-amber-300");
+              const praise = AUDIO_ENGINE.praise();
+              STATE_GAME.addStar();
+
+              fb.innerHTML = `
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                  <span class="text-xl sm:text-2xl font-black text-emerald-700">🎉 ${praise} Itu huruf ${target.upper}!</span>
+                  <button id="l1-next-quiz" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Soal Berikutnya ➡️</button>
+                </div>
+              `;
+              document.getElementById("l1-next-quiz").addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                AUDIO_ENGINE.playPop();
+                this.prepareL1Quiz();
+                this.renderL1Quiz();
+              });
+            } else {
+              AUDIO_ENGINE.playBoing();
+              btn.classList.remove("anim-wobble");
+              void btn.offsetWidth;
+              btn.classList.add("anim-wobble");
+              AUDIO_ENGINE.speak(`Itu huruf ${picked}. Ayo coba cari huruf ${target.upper} ya!`);
+              fb.innerHTML = `
+                <span class="text-base sm:text-lg font-extrabold text-amber-800 bg-amber-100 px-4 py-2 rounded-full shadow-sm">
+                  Itu huruf <b>${picked}</b>. Ayo cari huruf <b>${target.upper}</b> (${target.word})!
+                </span>
+              `;
+            }
+          });
+        });
+      },
+
+      /* ========================================================================
+         LEVEL 2: RANGKAI SUKU KATA (BALOK 3D KONSONAN + VOKAL & KUIS 5 VOKAL)
+         ======================================================================== */
+      renderLevel2() {
+        const app = document.getElementById("app-container");
+        const isCombine = STATE_GAME.l2.tab === "COMBINE";
+
+        app.innerHTML = `
+          <div class="w-full max-w-5xl mx-auto flex flex-col gap-4">
+            <div class="clay-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-3xl">🌋</span>
+                <div>
+                  <h2 class="text-lg sm:text-2xl font-black text-emerald-950">Level 2: Rangkai Suku Kata</h2>
+                  <p class="text-xs sm:text-sm font-bold text-slate-500">Gabungkan balok 3D konsonan dan vokal!</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button id="l2-tab-combine" type="button" class="btn-clay ${isCombine ? "clay-green" : "clay-white"} px-4 py-2.5 text-sm sm:text-base">
+                  🧩 Gabung Balok 3D
+                </button>
+                <button id="l2-tab-quiz" type="button" class="btn-clay ${!isCombine ? "clay-yellow" : "clay-white"} px-4 py-2.5 text-sm sm:text-base">
+                  🎯 Tebak Bunyi
+                </button>
+              </div>
+            </div>
+
+            <div id="l2-content"></div>
+          </div>
+        `;
+
+        document.getElementById("l2-tab-combine").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          STATE_GAME.l2.tab = "COMBINE";
+          this.renderLevel2();
+        });
+
+        document.getElementById("l2-tab-quiz").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          STATE_GAME.l2.tab = "QUIZ";
+          this.prepareL2Quiz();
+          this.renderLevel2();
+        });
+
+        if (isCombine) this.renderL2Combine();
+        else {
+          if (!STATE_GAME.l2.quizTargetSyllable) this.prepareL2Quiz();
+          this.renderL2Quiz();
+        }
+      },
+
+      renderL2Combine() {
+        const container = document.getElementById("l2-content");
+        const c = STATE_GAME.l2.selectedConsonant;
+        const v = STATE_GAME.l2.selectedVowel;
+        const syl = c + v;
+
+        container.innerHTML = `
+          <div class="clay-panel p-5 sm:p-6 flex flex-col gap-5">
+            <!-- Mesin Penggabung Balok 3D -->
+            <div class="bg-gradient-to-br from-sky-100/90 via-emerald-50 to-amber-100/90 rounded-[30px] p-5 border-4 border-white shadow-inner flex flex-col items-center">
+              <p class="text-xs sm:text-sm font-extrabold text-slate-600 mb-3">
+                Ketuk balok huruf di bawah atau seret (drag) ke kotak penggabung 3D!
+              </p>
+
+              <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                <div id="drop-consonant" class="w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-3xl border-4 border-dashed border-sky-400 flex items-center justify-center text-4xl sm:text-5xl font-black text-sky-700 shadow-md transition-all">
+                  ${c}
+                </div>
+
+                <span class="text-3xl sm:text-4xl font-black text-slate-400">+</span>
+
+                <div id="drop-vowel" class="w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-3xl border-4 border-dashed border-pink-400 flex items-center justify-center text-4xl sm:text-5xl font-black text-pink-600 shadow-md transition-all">
+                  ${v}
+                </div>
+
+                <span class="text-3xl sm:text-4xl font-black text-slate-400">=</span>
+
+                <button id="l2-result-pill" type="button" class="btn-clay clay-yellow px-7 py-4 sm:px-9 sm:py-5 text-4xl sm:text-6xl font-black tracking-wider">
+                  ${syl}
+                </button>
+              </div>
+
+              <button id="l2-speak-blend" type="button" class="btn-clay clay-blue mt-4 px-6 py-2.5 text-base sm:text-lg">
+                Dengar Ejaan: "${c.toLowerCase()} - ${v.toLowerCase()} ... ${syl.toLowerCase()}" 🔊
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div class="md:col-span-8 bg-sky-50/80 p-4 rounded-3xl border-2 border-white shadow-sm">
+                <div class="text-sm font-black text-sky-900 mb-2">1. Pilih Konsonan:</div>
+                <div class="grid grid-cols-5 sm:grid-cols-8 gap-2">
+                  ${DATA_MATERI.konsonan.map(cons => `
+                    <button type="button" draggable="true" data-cons="${cons}" class="l2-cons-btn btn-clay ${cons === c ? "clay-blue" : "clay-white"} py-2.5 text-xl font-black">
+                      ${cons}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="md:col-span-4 bg-pink-50/80 p-4 rounded-3xl border-2 border-white shadow-sm">
+                <div class="text-sm font-black text-pink-900 mb-2">2. Pilih Vokal:</div>
+                <div class="grid grid-cols-5 md:grid-cols-3 gap-2">
+                  ${DATA_MATERI.vokal.map(vow => `
+                    <button type="button" draggable="true" data-vow="${vow}" class="l2-vow-btn btn-clay ${vow === v ? "clay-pink" : "clay-white"} py-2.5 text-xl font-black">
+                      ${vow}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const triggerBlendSpeech = () => {
+          const pill = document.getElementById("l2-result-pill");
+          if (pill) {
+            pill.classList.remove("anim-bounce");
+            void pill.offsetWidth;
+            pill.classList.add("anim-bounce");
+          }
+          AUDIO_ENGINE.playSparkle();
+          const curC = STATE_GAME.l2.selectedConsonant.toLowerCase();
+          const curV = STATE_GAME.l2.selectedVowel.toLowerCase();
+          const combined = (curC + curV).toLowerCase();
+          AUDIO_ENGINE.speakSequence([
+            { speech: curC, pause: 150 },
+            { speech: curV, pause: 250 },
+            { speech: combined, rate: 0.85 }
+          ]);
+        };
+
+        document.getElementById("l2-result-pill").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          triggerBlendSpeech();
+        });
+
+        document.getElementById("l2-speak-blend").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          triggerBlendSpeech();
+        });
+
+        document.querySelectorAll(".l2-cons-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            AUDIO_ENGINE.playPop();
+            STATE_GAME.l2.selectedConsonant = btn.getAttribute("data-cons");
+            this.renderL2Combine();
+            setTimeout(triggerBlendSpeech, 60);
+          });
+          btn.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("type", "consonant");
+            e.dataTransfer.setData("val", btn.getAttribute("data-cons"));
+          });
+        });
+
+        document.querySelectorAll(".l2-vow-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            AUDIO_ENGINE.playPop();
+            STATE_GAME.l2.selectedVowel = btn.getAttribute("data-vow");
+            this.renderL2Combine();
+            setTimeout(triggerBlendSpeech, 60);
+          });
+          btn.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("type", "vowel");
+            e.dataTransfer.setData("val", btn.getAttribute("data-vow"));
+          });
+        });
+
+        const dropCons = document.getElementById("drop-consonant");
+        const dropVow = document.getElementById("drop-vowel");
+
+        [dropCons, dropVow].forEach(zone => {
+          zone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            zone.classList.add("scale-105", "bg-sky-50");
+          });
+          zone.addEventListener("dragleave", () => zone.classList.remove("scale-105", "bg-sky-50"));
+          zone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zone.classList.remove("scale-105", "bg-sky-50");
+            const type = e.dataTransfer.getData("type");
+            const val = e.dataTransfer.getData("val");
+            if (type === "consonant" && val) STATE_GAME.l2.selectedConsonant = val;
+            if (type === "vowel" && val) STATE_GAME.l2.selectedVowel = val;
+            AUDIO_ENGINE.playPop();
+            this.renderL2Combine();
+            setTimeout(triggerBlendSpeech, 60);
+          });
+        });
+      },
+
+      prepareL2Quiz() {
+        const cons = DATA_MATERI.konsonan[Math.floor(Math.random() * DATA_MATERI.konsonan.length)];
+        const vow = DATA_MATERI.vokal[Math.floor(Math.random() * DATA_MATERI.vokal.length)];
+        STATE_GAME.l2.quizConsonant = cons;
+        STATE_GAME.l2.quizTargetSyllable = cons + vow;
+        STATE_GAME.l2.quizSolved = false;
+      },
+
+      renderL2Quiz() {
+        const container = document.getElementById("l2-content");
+        const cons = STATE_GAME.l2.quizConsonant;
+        const target = STATE_GAME.l2.quizTargetSyllable;
+        const choices = DATA_MATERI.vokal.map(v => cons + v);
+        const colors = ["clay-blue", "clay-green", "clay-orange", "clay-pink", "clay-purple"];
+
+        container.innerHTML = `
+          <div class="clay-panel p-6 sm:p-8 text-center flex flex-col items-center">
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 mb-3">
+              Dengarkan baik-baik, manakah suku kata yang diucapkan?
+            </h3>
+
+            <button id="l2-quiz-listen" type="button" class="btn-clay clay-yellow px-7 py-4 text-xl sm:text-2xl mb-6">
+              Dengar Lagi 🔊
+            </button>
+
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4 w-full max-w-2xl">
+              ${choices.map((syl, idx) => `
+                <button type="button" data-syl="${syl}" class="l2-quiz-choice btn-clay ${colors[idx]} py-5 sm:py-6 text-3xl sm:text-4xl font-black">
+                  ${syl.toLowerCase()}
+                </button>
+              `).join("")}
+            </div>
+
+            <div id="l2-quiz-feedback" class="mt-6 min-h-[56px] flex items-center justify-center"></div>
+          </div>
+        `;
+
+        const speakPrompt = () => {
+          AUDIO_ENGINE.speak(`Pilih suku kata: ${target.toLowerCase()}!`, { rate: 0.85 });
+        };
+        setTimeout(speakPrompt, 150);
+
+        document.getElementById("l2-quiz-listen").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          speakPrompt();
+        });
+
+        document.querySelectorAll(".l2-quiz-choice").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (STATE_GAME.l2.quizSolved) return;
+            const picked = btn.getAttribute("data-syl");
+            const fb = document.getElementById("l2-quiz-feedback");
+
+            if (picked === target) {
+              STATE_GAME.l2.quizSolved = true;
+              AUDIO_ENGINE.playChime();
+              btn.classList.add("anim-bounce", "ring-8", "ring-amber-300");
+              const praise = AUDIO_ENGINE.praise();
+              STATE_GAME.addStar();
+
+              fb.innerHTML = `
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                  <span class="text-xl sm:text-2xl font-black text-emerald-700">🎉 ${praise} Itu bunyi "${target.toLowerCase()}"!</span>
+                  <button id="l2-next-quiz" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Lanjut ➡️</button>
+                </div>
+              `;
+              document.getElementById("l2-next-quiz").addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                AUDIO_ENGINE.playPop();
+                this.prepareL2Quiz();
+                this.renderL2Quiz();
+              });
+            } else {
+              AUDIO_ENGINE.playBoing();
+              btn.classList.remove("anim-wobble");
+              void btn.offsetWidth;
+              btn.classList.add("anim-wobble");
+              AUDIO_ENGINE.speak(`Itu bunyinya ${picked.toLowerCase()}. Ayo cari yang bunyinya ${target.toLowerCase()}!`);
+              fb.innerHTML = `
+                <span class="text-base sm:text-lg font-extrabold text-amber-800 bg-amber-100 px-4 py-2 rounded-full">
+                  Itu bunyinya <b>${picked.toLowerCase()}</b>. Dengarkan lagi ya!
+                </span>
+              `;
+            }
+          });
+        });
+      },
+
+      /* ========================================================================
+         LEVEL 3: SUSUN KATA BERGAMBAR (20 KOSAKATA, SLOT BALOK 3D MENYALA)
+         ======================================================================== */
+      setupLevel3Word(index) {
+        const idx = ((index % DATA_MATERI.kosakata.length) + DATA_MATERI.kosakata.length) % DATA_MATERI.kosakata.length;
+        STATE_GAME.l3.wordIndex = idx;
+        const item = DATA_MATERI.kosakata[idx];
+
+        STATE_GAME.l3.placedSyllables = new Array(item.syllables.length).fill(null);
+        STATE_GAME.l3.solved = false;
+
+        const distractors = ["MA", "TA", "BU", "LA", "KU", "PI", "RO", "SA"].filter(
+          d => !item.syllables.includes(d)
+        );
+        const extra = distractors[Math.floor(Math.random() * distractors.length)];
+        STATE_GAME.l3.poolTiles = [...item.syllables, extra]
+          .map((text, i) => ({ id: `tile-${i}-${text}`, text, used: false }))
+          .sort(() => Math.random() - 0.5);
+      },
+
+      renderLevel3() {
+        if (STATE_GAME.l3.poolTiles.length === 0) {
+          this.setupLevel3Word(STATE_GAME.l3.wordIndex);
+        }
+
+        const app = document.getElementById("app-container");
+        const item = DATA_MATERI.kosakata[STATE_GAME.l3.wordIndex];
+        const illustrationHTML = item.artKey
+          ? SVG_3D_ART.getLetterArt(item.artKey, 134)
+          : `<span class="text-7xl sm:text-8xl anim-float-3d">${item.emoji}</span>`;
+
+        app.innerHTML = `
+          <div class="w-full max-w-4xl mx-auto flex flex-col gap-4">
+            <div class="clay-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-3xl">🎪</span>
+                <div>
+                  <h2 class="text-lg sm:text-2xl font-black text-orange-950">Level 3: Susun Kata Bergambar</h2>
+                  <p class="text-xs sm:text-sm font-bold text-slate-500">Kata ke-${STATE_GAME.l3.wordIndex + 1} dari ${DATA_MATERI.kosakata.length}</p>
+                </div>
+              </div>
+              <button id="l3-listen-btn" type="button" class="btn-clay clay-yellow px-5 py-2.5 text-base sm:text-lg">
+                Dengar Lagi 🔊
+              </button>
+            </div>
+
+            <div class="clay-panel p-5 sm:p-7 flex flex-col items-center text-center">
+              <div id="l3-emoji-box" class="tilt-3d w-40 h-40 sm:w-44 sm:h-44 bg-gradient-to-br from-amber-50 to-orange-100 rounded-[32px] border-4 border-white shadow-lg flex items-center justify-center cursor-pointer">
+                ${illustrationHTML}
+              </div>
+              <p class="text-sm sm:text-base font-bold text-slate-600 mt-3 mb-5">
+                💡 ${item.hint}
+              </p>
+
+              <!-- Slot Kotak 3D Suku Kata -->
+              <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-6">
+                ${STATE_GAME.l3.placedSyllables.map((val, sIdx) => `
+                  <button type="button" data-slot="${sIdx}" id="l3-slot-${sIdx}" class="syllable-slot-3d w-24 h-20 sm:w-32 sm:h-24 rounded-3xl border-4 ${
+                    val
+                      ? "bg-gradient-to-b from-amber-200 to-amber-300 border-white text-amber-950 shadow-lg"
+                      : "bg-slate-100/90 border-dashed border-slate-300 text-slate-300 shadow-inner"
+                  } text-2xl sm:text-4xl font-black flex items-center justify-center transition-all">
+                    ${val || "?"}
+                  </button>
+                `).join("")}
+              </div>
+
+              <!-- Potongan Balok Suku Kata Acak -->
+              <div class="w-full bg-orange-50/85 p-4 sm:p-5 rounded-3xl border-2 border-white shadow-inner">
+                <div class="text-xs sm:text-sm font-extrabold text-orange-900 mb-3">
+                  Ketuk potongan suku kata di bawah untuk menyusun nama gambar:
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                  ${STATE_GAME.l3.poolTiles.map(tile => `
+                    <button type="button" data-tile-id="${tile.id}" ${tile.used ? "disabled" : ""} class="l3-tile-btn btn-clay ${
+                      tile.used ? "opacity-30 cursor-not-allowed bg-slate-200 text-slate-400" : "clay-orange"
+                    } px-6 py-4 text-2xl sm:text-3xl font-black">
+                      ${tile.text}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div id="l3-feedback" class="mt-5 min-h-[56px] flex items-center justify-center"></div>
+            </div>
+          </div>
+        `;
+
+        this.attach3DTilt(document.getElementById("l3-emoji-box"));
+
+        const speakTargetWord = () => {
+          AUDIO_ENGINE.speak(`Ayo susun kata: ${item.word.toLowerCase()}!`);
+        };
+
+        document.getElementById("l3-listen-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          speakTargetWord();
+        });
+        document.getElementById("l3-emoji-box").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          speakTargetWord();
+        });
+
+        document.querySelectorAll(".syllable-slot-3d").forEach(slotEl => {
+          slotEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (STATE_GAME.l3.solved) return;
+            const sIdx = Number(slotEl.getAttribute("data-slot"));
+            const currentVal = STATE_GAME.l3.placedSyllables[sIdx];
+            if (!currentVal) return;
+
+            AUDIO_ENGINE.playPop();
+            STATE_GAME.l3.placedSyllables[sIdx] = null;
+            const tile = STATE_GAME.l3.poolTiles.find(t => t.used && t.text === currentVal);
+            if (tile) tile.used = false;
+            this.renderLevel3();
+          });
+        });
+
+        document.querySelectorAll(".l3-tile-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (STATE_GAME.l3.solved) return;
+            const tileId = btn.getAttribute("data-tile-id");
+            const tile = STATE_GAME.l3.poolTiles.find(t => t.id === tileId);
+            if (!tile || tile.used) return;
+
+            const emptyIdx = STATE_GAME.l3.placedSyllables.findIndex(v => v === null);
+            if (emptyIdx === -1) return;
+
+            AUDIO_ENGINE.playPop();
+            tile.used = true;
+            STATE_GAME.l3.placedSyllables[emptyIdx] = tile.text;
+            AUDIO_ENGINE.speak(tile.text.toLowerCase(), { rate: 0.95 });
+
+            this.renderLevel3();
+
+            if (!STATE_GAME.l3.placedSyllables.includes(null)) {
+              this.checkLevel3Answer();
+            }
+          });
+        });
+      },
+
+      checkLevel3Answer() {
+        const item = DATA_MATERI.kosakata[STATE_GAME.l3.wordIndex];
+        const formed = STATE_GAME.l3.placedSyllables.join("");
+        const targetClean = item.word.replace(/-/g, "");
+        const fb = document.getElementById("l3-feedback");
+
+        if (formed === targetClean) {
+          STATE_GAME.l3.solved = true;
+          AUDIO_ENGINE.playChime();
+          STATE_GAME.addStar();
+
+          const seq = item.syllables.map((syl, i) => ({
+            speech: syl.toLowerCase(),
+            slotIndex: i,
+            pause: 190
+          }));
+          seq.push({ speech: item.word.toLowerCase(), slotIndex: -1, pause: 240 });
+
+          AUDIO_ENGINE.speakSequence(
+            seq,
+            (stepIdx, stepObj) => {
+              document.querySelectorAll(".syllable-slot-3d").forEach(el => el.classList.remove("reading"));
+              if (stepObj.slotIndex >= 0) {
+                const activeSlot = document.getElementById(`l3-slot-${stepObj.slotIndex}`);
+                if (activeSlot) activeSlot.classList.add("reading");
+              } else {
+                document.querySelectorAll(".syllable-slot-3d").forEach(el => el.classList.add("reading"));
+              }
+            },
+            () => {
+              document.querySelectorAll(".syllable-slot-3d").forEach(el => el.classList.remove("reading"));
+              const praise = AUDIO_ENGINE.praise();
+              if (fb) {
+                fb.innerHTML = `
+                  <div class="flex flex-wrap items-center justify-center gap-3">
+                    <span class="text-xl sm:text-2xl font-black text-emerald-700">🎉 ${praise} ${item.word}!</span>
+                    <button id="l3-next-word" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Kata Berikutnya ➡️</button>
+                  </div>
+                `;
+                document.getElementById("l3-next-word").addEventListener("click", (ev) => {
+                  ev.stopPropagation();
+                  AUDIO_ENGINE.playPop();
+                  this.setupLevel3Word(STATE_GAME.l3.wordIndex + 1);
+                  this.renderLevel3();
+                });
+              }
+            }
+          );
+        } else {
+          AUDIO_ENGINE.playBoing();
+          document.querySelectorAll(".syllable-slot-3d").forEach(el => el.classList.add("anim-wobble"));
+          AUDIO_ENGINE.speak(`Hampir tepat! Ayo coba susun lagi kata ${item.word.toLowerCase()}.`);
+
+          if (fb) {
+            fb.innerHTML = `
+              <span class="text-base font-extrabold text-amber-800 bg-amber-100 px-4 py-2 rounded-full">
+                Hampir tepat! Coba tukar urutan suku katanya ya 😊
+              </span>
+            `;
+          }
+
+          setTimeout(() => {
+            STATE_GAME.l3.placedSyllables = new Array(item.syllables.length).fill(null);
+            STATE_GAME.l3.poolTiles.forEach(t => (t.used = false));
+            this.renderLevel3();
+          }, 1100);
+        }
+      },
+
+      /* ========================================================================
+         LEVEL 4: BACA KALIMAT PENDEK (KARAOKE 3D & KUIS PEMAHAMAN VISUAL)
+         ======================================================================== */
+      renderLevel4() {
+        const app = document.getElementById("app-container");
+        const idx = ((STATE_GAME.l4.sentenceIndex % DATA_MATERI.kalimat.length) + DATA_MATERI.kalimat.length) % DATA_MATERI.kalimat.length;
+        STATE_GAME.l4.sentenceIndex = idx;
+        const item = DATA_MATERI.kalimat[idx];
+
+        app.innerHTML = `
+          <div class="w-full max-w-4xl mx-auto flex flex-col gap-4">
+            <div class="clay-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-3xl">🏰</span>
+                <div>
+                  <h2 class="text-lg sm:text-2xl font-black text-pink-950">Level 4: Baca Kalimat Pendek</h2>
+                  <p class="text-xs sm:text-sm font-bold text-slate-500">Cerita ke-${idx + 1} dari ${DATA_MATERI.kalimat.length}</p>
+                </div>
+              </div>
+              <button id="l4-karaoke-btn" type="button" class="btn-clay clay-yellow px-5 py-2.5 text-base sm:text-lg">
+                Dengar Lagi 🔊
+              </button>
+            </div>
+
+            <div class="clay-panel p-5 sm:p-7 flex flex-col items-center text-center">
+              <!-- Panggung Adegan 3D -->
+              <div class="w-full max-w-lg bg-gradient-to-br ${item.sceneBg} rounded-[30px] p-5 border-4 border-white shadow-inner flex items-center justify-center gap-5 sm:gap-8 mb-5">
+                ${item.sceneEmojis.map((em, i) => `
+                  <span class="text-5xl sm:text-7xl anim-float-3d anim-delay-${i} drop-shadow-md">${em}</span>
+                `).join("")}
+              </div>
+
+              <!-- Kalimat dengan Efek Sorot Karaoke 3D -->
+              <div id="l4-sentence-box" class="my-2 flex flex-wrap items-center justify-center">
+                ${item.words.map((w, wIdx) => `
+                  <span id="l4-word-${wIdx}" class="karaoke-word-3d text-3xl sm:text-5xl font-black cursor-pointer">
+                    ${w}
+                  </span>
+                `).join("")}
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-400 mb-6">
+                (Ketuk tombol Dengar Lagi atau sentuh tiap balok kata untuk mendengarnya)
+              </p>
+
+              <!-- Pertanyaan Pemahaman Visual -->
+              <div class="w-full bg-pink-50/85 p-4 sm:p-6 rounded-3xl border-2 border-white shadow-inner">
+                <div class="flex items-center justify-center gap-2 mb-4">
+                  <span class="text-2xl">🤔</span>
+                  <h3 class="text-lg sm:text-2xl font-black text-pink-950">${item.question}</h3>
+                  <button id="l4-ask-q" type="button" class="btn-clay clay-white px-3 py-1.5 text-sm">🔊</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-xl mx-auto">
+                  ${item.options.map(opt => `
+                    <button type="button" data-correct="${opt.correct}" data-label="${opt.label}" class="l4-opt-btn tilt-3d btn-clay clay-white p-3 sm:p-4 flex flex-col items-center justify-center gap-1">
+                      <span class="text-4xl sm:text-5xl drop-shadow-sm">${opt.emoji}</span>
+                      <span class="text-base sm:text-xl font-black text-slate-800">${opt.label}</span>
+                    </button>
+                  `).join("")}
+                </div>
+
+                <div id="l4-feedback" class="mt-4 min-h-[52px] flex items-center justify-center"></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll(".l4-opt-btn").forEach(el => this.attach3DTilt(el));
+
+        const playKaraoke = () => {
+          const seq = item.words.map((w, i) => ({
+            speech: w,
+            wordIdx: i,
+            rate: 0.82,
+            pause: 210
+          }));
+
+          AUDIO_ENGINE.speakSequence(
+            seq,
+            (stepIdx, stepObj) => {
+              document.querySelectorAll(".karaoke-word-3d").forEach(el => el.classList.remove("active"));
+              const activeEl = document.getElementById(`l4-word-${stepObj.wordIdx}`);
+              if (activeEl) activeEl.classList.add("active");
+            },
+            () => {
+              document.querySelectorAll(".karaoke-word-3d").forEach(el => el.classList.remove("active"));
+            }
+          );
+        };
+
+        document.getElementById("l4-karaoke-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          playKaraoke();
+        });
+
+        document.querySelectorAll(".karaoke-word-3d").forEach(el => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            AUDIO_ENGINE.playPop();
+            document.querySelectorAll(".karaoke-word-3d").forEach(w => w.classList.remove("active"));
+            el.classList.add("active");
+            AUDIO_ENGINE.speak(el.textContent.trim(), {
+              onEnd: () => el.classList.remove("active")
+            });
+          });
+        });
+
+        document.getElementById("l4-ask-q").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          AUDIO_ENGINE.speak(item.question);
+        });
+
+        document.querySelectorAll(".l4-opt-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (STATE_GAME.l4.quizAnswered) return;
+            const isCorrect = btn.getAttribute("data-correct") === "true";
+            const label = btn.getAttribute("data-label");
+            const fb = document.getElementById("l4-feedback");
+
+            if (isCorrect) {
+              STATE_GAME.l4.quizAnswered = true;
+              AUDIO_ENGINE.playChime();
+              btn.classList.remove("clay-white");
+              btn.classList.add("clay-green", "anim-bounce");
+              const praise = AUDIO_ENGINE.praise();
+              STATE_GAME.addStar();
+
+              fb.innerHTML = `
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                  <span class="text-lg sm:text-xl font-black text-emerald-700">🎉 ${praise} Jawabannya ${label}!</span>
+                  <button id="l4-next-btn" type="button" class="btn-clay clay-pink px-6 py-2.5 text-base sm:text-lg">Cerita Berikutnya ➡️</button>
+                </div>
+              `;
+              document.getElementById("l4-next-btn").addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                AUDIO_ENGINE.playPop();
+                STATE_GAME.l4.sentenceIndex += 1;
+                STATE_GAME.l4.quizAnswered = false;
+                this.renderLevel4();
+              });
+            } else {
+              AUDIO_ENGINE.playBoing();
+              btn.classList.remove("anim-wobble");
+              void btn.offsetWidth;
+              btn.classList.add("anim-wobble");
+              AUDIO_ENGINE.speak(`Bukan ${label}. Ayo dengarkan kalimatnya lagi ya!`);
+              fb.innerHTML = `
+                <span class="text-sm sm:text-base font-extrabold text-amber-800 bg-amber-100 px-4 py-1.5 rounded-full">
+                  Coba baca kalimatnya sekali lagi ya! 😊
+                </span>
+              `;
+            }
+          });
+        });
+      },
+
+      /* ========================================================================
+         MODAL BUKU STIKER, HADIAH & PENGATURAN ORANG TUA
+         ======================================================================== */
+      setupGlobalModals() {
+        document.getElementById("btn-open-stickers").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          this.openStickerBook();
+        });
+        document.getElementById("btn-close-stickers").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          document.getElementById("modal-stickers").classList.add("hidden");
+          document.getElementById("modal-stickers").classList.remove("flex");
+        });
+
+        document.getElementById("btn-claim-reward").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          document.getElementById("modal-reward").classList.add("hidden");
+          document.getElementById("modal-reward").classList.remove("flex");
+        });
+
+        document.getElementById("btn-close-settings").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          document.getElementById("modal-settings").classList.add("hidden");
+          document.getElementById("modal-settings").classList.remove("flex");
+        });
+
+        document.getElementById("voice-select").addEventListener("change", (e) => {
+          AUDIO_ENGINE.selectedVoiceURI = e.target.value;
+          STATE_GAME.save();
+        });
+
+        const rateSlider = document.getElementById("voice-rate-slider");
+        const rateLabel = document.getElementById("rate-value-label");
+        rateSlider.value = AUDIO_ENGINE.rate;
+        rateLabel.textContent = `${AUDIO_ENGINE.rate.toFixed(2)}x`;
+
+        rateSlider.addEventListener("input", (e) => {
+          AUDIO_ENGINE.rate = parseFloat(e.target.value);
+          rateLabel.textContent = `${AUDIO_ENGINE.rate.toFixed(2)}x`;
+          STATE_GAME.save();
+        });
+
+        const sfxBtn = document.getElementById("btn-toggle-sfx");
+        const updateSfxBtn = () => {
+          sfxBtn.textContent = AUDIO_ENGINE.sfxEnabled ? "Aktif 🔊" : "Mati 🔇";
+          sfxBtn.className = `btn-clay ${AUDIO_ENGINE.sfxEnabled ? "clay-green" : "clay-white"} px-4 py-2 text-sm`;
+        };
+        updateSfxBtn();
+
+        sfxBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.sfxEnabled = !AUDIO_ENGINE.sfxEnabled;
+          if (AUDIO_ENGINE.sfxEnabled) AUDIO_ENGINE.playPop();
+          updateSfxBtn();
+          STATE_GAME.save();
+        });
+
+        document.getElementById("btn-test-voice").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          AUDIO_ENGINE.speak("Halo Ayah dan Bunda! Suara pemandu Petualangan Membaca tiga D siap digunakan.");
+        });
+
+        let resetConfirmStep = false;
+        const resetBtn = document.getElementById("btn-reset-progress");
+        resetBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!resetConfirmStep) {
+            resetConfirmStep = true;
+            resetBtn.textContent = "Klik Sekali Lagi untuk Yakin!";
+            resetBtn.classList.remove("clay-orange");
+            resetBtn.classList.add("clay-pink");
+            setTimeout(() => {
+              resetConfirmStep = false;
+              resetBtn.textContent = "Reset Progres";
+              resetBtn.classList.remove("clay-pink");
+              resetBtn.classList.add("clay-orange");
+            }, 3500);
+          } else {
+            resetConfirmStep = false;
+            STATE_GAME.resetAll();
+            resetBtn.textContent = "Berhasil Direset ✓";
+            this.showToast("Progres bintang dan stiker telah diatur ulang.");
+          }
+        });
+      },
+
+      openStickerBook() {
+        const modal = document.getElementById("modal-stickers");
+        const grid = document.getElementById("sticker-grid");
+
+        grid.innerHTML = DATA_MATERI.stiker.map(st => {
+          const unlocked = STATE_GAME.unlockedStickers.includes(st.id);
+          return `
+            <div class="rounded-3xl p-4 flex flex-col items-center justify-center text-center border-4 transition-transform ${
+              unlocked
+                ? "bg-gradient-to-br from-white via-amber-50 to-sky-50 border-white shadow-lg hover:scale-105 cursor-pointer sticker-unlocked-card"
+                : "bg-slate-200/75 border-slate-300 opacity-65"
+            }" data-name="${st.name}">
+              <div class="text-5xl sm:text-6xl mb-2 drop-shadow ${unlocked ? "" : "grayscale blur-[2px]"}">
+                ${unlocked ? st.emoji : "❓"}
+              </div>
+              <div class="text-xs sm:text-sm font-black ${unlocked ? "text-slate-800" : "text-slate-500"}">
+                ${unlocked ? st.name : "Terkunci"}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".sticker-unlocked-card").forEach(card => {
+          card.addEventListener("click", (e) => {
+            e.stopPropagation();
+            AUDIO_ENGINE.playPop();
+            card.classList.remove("anim-bounce");
+            void card.offsetWidth;
+            card.classList.add("anim-bounce");
+            AUDIO_ENGINE.speak(`Stiker ${card.getAttribute("data-name")}`);
+          });
+        });
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      },
+
+      showRewardModal(sticker) {
+        const modal = document.getElementById("modal-reward");
+        const display = document.getElementById("reward-sticker-display");
+        const nameEl = document.getElementById("reward-sticker-name");
+
+        display.innerHTML = `<span class="text-7xl drop-shadow-md">${sticker.emoji}</span>`;
+        nameEl.textContent = sticker.name;
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        AUDIO_ENGINE.speak(`Selamat! Kamu mendapatkan stiker baru: ${sticker.name}!`);
+      },
+
+      openSettingsModal() {
+        AUDIO_ENGINE.populateVoiceDropdown();
+        const modal = document.getElementById("modal-settings");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      STATE_GAME.load();
+      AUDIO_ENGINE.init();
+      UI_RENDERER.init();
+    });
+  </script>
+</body>
+</html>
