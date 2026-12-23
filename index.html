@@ -405,6 +405,51 @@
       transition: stroke-dashoffset 0.04s linear;
     }
 
+    /* ==========================================================================
+       PETA DUNIA PETUALANGAN 3D, NODE STAGE & PETI HARTA KARUN
+       ========================================================================== */
+    @keyframes pulseNodeGlow {
+      0%, 100% { box-shadow: 0 8px 0 #D97706, 0 0 0 0 rgba(251, 191, 36, 0.65); }
+      50% { box-shadow: 0 8px 0 #D97706, 0 0 0 14px rgba(251, 191, 36, 0); }
+    }
+    .node-active-pulse {
+      animation: pulseNodeGlow 2s infinite;
+    }
+
+    @keyframes hopExplorer {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      40% { transform: translateY(-13px) scale(0.95, 1.06); }
+      75% { transform: translateY(0) scale(1.06, 0.94); }
+    }
+    .anim-hop {
+      animation: hopExplorer 1.5s ease-in-out infinite;
+    }
+
+    @keyframes chestShakeStrong {
+      0%, 100% { transform: rotate(0deg) scale(1.05); }
+      20% { transform: rotate(-9deg) scale(1.1); }
+      40% { transform: rotate(9deg) scale(1.1); }
+      60% { transform: rotate(-7deg) scale(1.08); }
+      80% { transform: rotate(7deg) scale(1.08); }
+    }
+    .anim-chest-shake {
+      animation: chestShakeStrong 0.45s ease-in-out;
+    }
+
+    @keyframes sunRayBurst {
+      0% { transform: rotate(0deg) scale(0.95); opacity: 0.75; }
+      50% { transform: rotate(180deg) scale(1.12); opacity: 1; }
+      100% { transform: rotate(360deg) scale(0.95); opacity: 0.75; }
+    }
+    .chest-rays-bg {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(253, 224, 71, 0.45) 0deg 15deg,
+        rgba(253, 224, 71, 0) 15deg 30deg
+      );
+      animation: sunRayBurst 12s linear infinite;
+    }
+
     /* Kanvas Konfeti 3D */
     #confetti-canvas {
       position: fixed;
@@ -454,10 +499,10 @@
         <span id="total-stars-label" class="font-black text-amber-700 text-sm sm:text-base ml-1">0</span>
       </div>
 
-      <!-- Buku Koleksi Stiker -->
+      <!-- Buku Koleksi Stiker & Papan Milestone -->
       <button id="btn-open-stickers" type="button" class="btn-clay clay-yellow px-3.5 sm:px-4 py-2 text-sm sm:text-base">
-        <span class="text-xl">📒</span>
-        <span class="hidden sm:inline">Stikerku</span>
+        <span class="text-xl">🏆</span>
+        <span class="hidden sm:inline">Piala & Stiker</span>
         <span id="sticker-badge" class="bg-amber-700 text-white text-xs font-black px-2 py-0.5 rounded-full">0/16</span>
       </button>
 
@@ -478,35 +523,62 @@
   <!-- Kontainer Utama Permainan -->
   <main id="app-container" class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 pb-8 pt-1 flex flex-col justify-center"></main>
 
-  <!-- Modal Buku Stiker -->
+  <!-- Modal Paspor Penjelajah: Papan Milestone & Buku Stiker -->
   <div id="modal-stickers" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="clay-panel w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 p-4 sm:p-5 flex items-center justify-between border-b-2 border-amber-300">
+      <div class="bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-300">
         <div class="flex items-center gap-3">
-          <span class="text-3xl sm:text-4xl">🏆</span>
+          <span class="text-3xl sm:text-4xl">🧭</span>
           <div>
-            <h2 class="text-xl sm:text-2xl font-black text-amber-950">Buku Koleksi Stiker 3D</h2>
-            <p class="text-xs sm:text-sm font-bold text-amber-900">Kumpulkan 5 bintang untuk membuka 1 stiker baru!</p>
+            <h2 class="text-xl sm:text-2xl font-black text-amber-950">Paspor Penjelajah 3D</h2>
+            <p id="passport-rank-subtitle" class="text-xs sm:text-sm font-bold text-amber-900">Peringkat: Pemula Ceria</p>
           </div>
         </div>
         <button id="btn-close-stickers" type="button" class="btn-clay clay-pink px-4 py-2 text-base">Tutup ✖</button>
       </div>
-      <div id="sticker-grid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 bg-amber-50/50"></div>
+
+      <!-- Tab Switcher Paspor -->
+      <div class="bg-amber-100/90 px-4 py-2.5 flex gap-2 border-b border-amber-200">
+        <button id="tab-passport-milestones" type="button" class="btn-clay clay-blue px-4 py-2 text-sm sm:text-base flex-1">
+          🏅 Papan Milestone & Lencana
+        </button>
+        <button id="tab-passport-stickers" type="button" class="btn-clay clay-white px-4 py-2 text-sm sm:text-base flex-1">
+          📒 Buku Koleksi Stiker (<span id="passport-sticker-count">0/16</span>)
+        </button>
+      </div>
+
+      <div id="passport-body" class="p-4 sm:p-6 overflow-y-auto bg-amber-50/50 flex-1"></div>
     </div>
   </div>
 
-  <!-- Modal Hadiah Stiker Baru -->
-  <div id="modal-reward" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="clay-panel w-full max-w-md p-6 sm:p-8 text-center">
-      <div class="text-sm font-black uppercase tracking-wider text-amber-700 bg-amber-200/90 inline-block px-4 py-1 rounded-full mb-2">
-        🎉 Hadiah 5 Bintang! 🎉
+  <!-- Modal Interaktif Peti Harta Karun 3D (Ketuk 3 Kali!) -->
+  <div id="modal-reward" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="clay-panel w-full max-w-md p-6 sm:p-8 text-center relative overflow-hidden">
+      <div id="chest-rays" class="chest-rays-bg absolute inset-0 pointer-events-none opacity-40"></div>
+      <div class="relative z-10">
+        <div id="reward-badge-pill" class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-900 bg-amber-200 inline-block px-4 py-1 rounded-full mb-2 shadow-sm">
+          🎁 Peti Harta Karun Ditemukan!
+        </div>
+        <h2 id="reward-modal-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-1">Ketuk Petinya 3 Kali!</h2>
+        <p id="reward-modal-sub" class="text-sm font-bold text-slate-600 mb-3">Ayo buka hadiah petualanganmu!</p>
+
+        <!-- Indikator 3 Ketukan -->
+        <div id="chest-tap-dots" class="flex items-center justify-center gap-2.5 mb-3">
+          <span class="w-4 h-4 rounded-full bg-slate-200 border-2 border-white shadow"></span>
+          <span class="w-4 h-4 rounded-full bg-slate-200 border-2 border-white shadow"></span>
+          <span class="w-4 h-4 rounded-full bg-slate-200 border-2 border-white shadow"></span>
+        </div>
+
+        <!-- Area Peti 3D / Hadiah Terbuka -->
+        <div id="reward-sticker-display" class="w-44 h-44 mx-auto my-2 flex items-center justify-center cursor-pointer select-none"></div>
+
+        <p id="reward-sticker-name" class="text-xl font-black text-amber-900 min-h-[28px] mb-1"></p>
+        <p id="reward-extra-info" class="text-xs sm:text-sm font-bold text-emerald-700 min-h-[22px] mb-4"></p>
+
+        <button id="btn-claim-reward" type="button" class="btn-clay clay-green w-full py-4 text-xl hidden">
+          Lanjutkan Petualangan! 🚀
+        </button>
       </div>
-      <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-3">Stiker Baru Terbuka!</h2>
-      <div id="reward-sticker-display" class="w-36 h-36 mx-auto my-4 bg-gradient-to-br from-yellow-100 to-amber-200 rounded-[30px] border-4 border-white shadow-lg flex items-center justify-center anim-bounce"></div>
-      <p id="reward-sticker-name" class="text-xl font-black text-amber-900 mb-5"></p>
-      <button id="btn-claim-reward" type="button" class="btn-clay clay-green w-full py-4 text-xl">
-        Simpan ke Buku Stiker! ✨
-      </button>
     </div>
   </div>
 
@@ -785,6 +857,41 @@
         { id: 14, name: "Mahkota Raja", emoji: "👑" },
         { id: 15, name: "Lebah Rajin", emoji: "🐝" },
         { id: 16, name: "Pinguin Gembira", emoji: "🐧" }
+      ],
+
+      // 4 Lencana Pulau Milestone & Peringkat Petualang
+      lencana: [
+        { id: "BADGE_1", stageId: 4, title: "Penjelajah Huruf", island: "Pulau 1: Lembah Huruf", tier: "Perunggu", icon: "🥉", desc: "Menguasai seluruh huruf A sampai Z!" },
+        { id: "BADGE_2", stageId: 8, title: "Perangkai Kata", island: "Pulau 2: Hutan Suku Kata", tier: "Perak", icon: "🥈", desc: "Mahir menggabungkan konsonan dan vokal!" },
+        { id: "BADGE_3", stageId: 12, title: "Ahli Kata", island: "Pulau 3: Kota Kata Ajaib", tier: "Emas", icon: "🥇", desc: "Berhasil menyusun berbagai kata bergambar!" },
+        { id: "BADGE_4", stageId: 16, title: "Juara Membaca 3D", island: "Pulau 4: Kastil Cerita", tier: "Berlian", icon: "👑", desc: "Menamatkan seluruh petualangan membaca!" }
+      ],
+
+      // 16 Titik Petualangan (Stages) melintasi 4 Pulau Tema 3D
+      stages: [
+        // Pulau 1: Lembah Huruf
+        { id: 1, island: 1, islandName: "Lembah Huruf", levelType: "LEVEL_1", title: "Vokal A – E", icon: "🍎", steps: 4, isMilestone: false, filterLetters: ["A", "B", "C", "D", "E"] },
+        { id: 2, island: 1, islandName: "Lembah Huruf", levelType: "LEVEL_1", title: "Huruf F – P", icon: "🐘", steps: 4, isMilestone: false, filterLetters: ["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"] },
+        { id: 3, island: 1, islandName: "Lembah Huruf", levelType: "LEVEL_1", title: "Huruf Q – Z", icon: "🚀", steps: 4, isMilestone: false, filterLetters: ["Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"] },
+        { id: 4, island: 1, islandName: "Lembah Huruf", levelType: "LEVEL_1", title: "Peti Lembah Huruf", icon: "🥉", steps: 5, isMilestone: true, badgeId: "BADGE_1", chestTier: "bronze", filterLetters: null },
+
+        // Pulau 2: Hutan Suku Kata
+        { id: 5, island: 2, islandName: "Hutan Suku Kata", levelType: "LEVEL_2", title: "Suku Kata A & I", icon: "🌱", steps: 4, isMilestone: false, filterVowels: ["A", "I"] },
+        { id: 6, island: 2, islandName: "Hutan Suku Kata", levelType: "LEVEL_2", title: "Suku Kata U, E, O", icon: "🌿", steps: 4, isMilestone: false, filterVowels: ["U", "E", "O"] },
+        { id: 7, island: 2, islandName: "Hutan Suku Kata", levelType: "LEVEL_2", title: "Suku Kata Campur", icon: "🍄", steps: 4, isMilestone: false, filterVowels: ["A", "I", "U", "E", "O"] },
+        { id: 8, island: 2, islandName: "Hutan Suku Kata", levelType: "LEVEL_2", title: "Peti Hutan Suku Kata", icon: "🥈", steps: 5, isMilestone: true, badgeId: "BADGE_2", chestTier: "silver", filterVowels: ["A", "I", "U", "E", "O"] },
+
+        // Pulau 3: Kota Kata Ajaib
+        { id: 9, island: 3, islandName: "Kota Kata Ajaib", levelType: "LEVEL_3", title: "Buah & Makanan", icon: "🍌", steps: 4, isMilestone: false, wordIndices: [2, 7, 12, 17, 18, 19] },
+        { id: 10, island: 3, islandName: "Kota Kata Ajaib", levelType: "LEVEL_3", title: "Hewan Ceria", icon: "🐱", steps: 4, isMilestone: false, wordIndices: [0, 4, 6, 13, 14] },
+        { id: 11, island: 3, islandName: "Kota Kata Ajaib", levelType: "LEVEL_3", title: "Benda & Kendaraan", icon: "🚂", steps: 4, isMilestone: false, wordIndices: [1, 3, 5, 8, 9, 10, 11, 15, 16] },
+        { id: 12, island: 3, islandName: "Kota Kata Ajaib", levelType: "LEVEL_3", title: "Peti Kota Kata", icon: "🥇", steps: 5, isMilestone: true, badgeId: "BADGE_3", chestTier: "gold", wordIndices: null },
+
+        // Pulau 4: Kastil Cerita
+        { id: 13, island: 4, islandName: "Kastil Cerita", levelType: "LEVEL_4", title: "Kalimat 2–3 Kata", icon: "📖", steps: 3, isMilestone: false, sentenceIndices: [0, 1, 3] },
+        { id: 14, island: 4, islandName: "Kastil Cerita", levelType: "LEVEL_4", title: "Cerita Hewan & Alam", icon: "🦆", steps: 3, isMilestone: false, sentenceIndices: [2, 6, 8] },
+        { id: 15, island: 4, islandName: "Kastil Cerita", levelType: "LEVEL_4", title: "Cerita Sehari-hari", icon: "🎈", steps: 4, isMilestone: false, sentenceIndices: [4, 5, 7, 9] },
+        { id: 16, island: 4, islandName: "Kastil Cerita", levelType: "LEVEL_4", title: "Mahkota Juara 3D", icon: "👑", steps: 5, isMilestone: true, badgeId: "BADGE_4", chestTier: "diamond", sentenceIndices: null }
       ]
     };
 
@@ -1516,6 +1623,86 @@
             ${content}
           </svg>
         `;
+      },
+
+      /**
+       * Peti Harta Karun 3D SVG Interaktif (Tertutup / Bergetar / Terbuka Bercahaya)
+       */
+      getTreasureChest3D(tier = "gold", isOpen = false, size = 164) {
+        const palettes = {
+          bronze: { wood1: "#D7CCC8", wood2: "#8D6E63", wood3: "#4E342E", trim1: "#FFCC80", trim2: "#E65100" },
+          silver: { wood1: "#B0BEC5", wood2: "#607D8B", wood3: "#263238", trim1: "#FFFFFF", trim2: "#90A4AE" },
+          gold:   { wood1: "#FF8A65", wood2: "#D84315", wood3: "#7F0000", trim1: "#FFF59D", trim2: "#F57F17" },
+          diamond:{ wood1: "#CE93D8", wood2: "#8E24AA", wood3: "#4A148C", trim1: "#E0F7FA", trim2: "#00ACC1" }
+        };
+        const p = palettes[tier] || palettes.gold;
+        const uid = `chest_${tier}_${isOpen ? "open" : "closed"}`;
+
+        if (isOpen) {
+          return `
+            <svg width="${size}" height="${size}" viewBox="0 0 180 170" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl">
+              <defs>
+                <linearGradient id="${uid}_wood" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${p.wood1}"/>
+                  <stop offset="50%" stop-color="${p.wood2}"/>
+                  <stop offset="100%" stop-color="${p.wood3}"/>
+                </linearGradient>
+                <linearGradient id="${uid}_trim" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="${p.trim1}"/>
+                  <stop offset="100%" stop-color="${p.trim2}"/>
+                </linearGradient>
+                <radialGradient id="${uid}_glow" cx="50%" cy="60%" r="55%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="45%" stop-color="#FFF59D"/>
+                  <stop offset="100%" stop-color="rgba(255,213,79,0)"/>
+                </radialGradient>
+              </defs>
+              <!-- Cahaya Menyembur dari Peti Terbuka -->
+              <polygon points="35,92 15,20 165,20 145,92" fill="url(#${uid}_glow)"/>
+              <!-- Tutup Peti Terbuka ke Belakang -->
+              <path d="M32 68 C32 34 148 34 148 68 L142 84 L38 84 Z" fill="url(#${uid}_wood)" stroke="url(#${uid}_trim)" stroke-width="5"/>
+              <!-- Bintang & Permata di Dalam Peti -->
+              <circle cx="68" cy="84" r="14" fill="#FFD54F"/>
+              <circle cx="92" cy="80" r="16" fill="#4FC3F7"/>
+              <circle cx="114" cy="85" r="13" fill="#F06292"/>
+              <!-- Badan Bawah Peti -->
+              <rect x="30" y="86" width="120" height="62" rx="14" fill="url(#${uid}_wood)" stroke="url(#${uid}_trim)" stroke-width="6"/>
+              <rect x="52" y="86" width="12" height="62" fill="url(#${uid}_trim)"/>
+              <rect x="116" y="86" width="12" height="62" fill="url(#${uid}_trim)"/>
+            </svg>
+          `;
+        }
+
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 180 170" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl">
+            <defs>
+              <linearGradient id="${uid}_wood" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${p.wood1}"/>
+                <stop offset="55%" stop-color="${p.wood2}"/>
+                <stop offset="100%" stop-color="${p.wood3}"/>
+              </linearGradient>
+              <linearGradient id="${uid}_trim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${p.trim1}"/>
+                <stop offset="100%" stop-color="${p.trim2}"/>
+              </linearGradient>
+            </defs>
+            <!-- Bayangan Lantai -->
+            <ellipse cx="90" cy="156" rx="64" ry="9" fill="rgba(15,23,42,0.28)"/>
+            <!-- Badan Bawah -->
+            <rect x="28" y="84" width="124" height="64" rx="16" fill="url(#${uid}_wood)" stroke="url(#${uid}_trim)" stroke-width="6"/>
+            <!-- Tutup Melengkung 3D -->
+            <path d="M26 86 C26 42 154 42 154 86 Z" fill="url(#${uid}_wood)" stroke="url(#${uid}_trim)" stroke-width="6"/>
+            <!-- Sabuk Logam Vertikal -->
+            <rect x="48" y="52" width="13" height="96" rx="4" fill="url(#${uid}_trim)"/>
+            <rect x="119" y="52" width="13" height="96" rx="4" fill="url(#${uid}_trim)"/>
+            <!-- Gembok Tengah Bercahaya -->
+            <rect x="74" y="72" width="32" height="34" rx="10" fill="url(#${uid}_trim)" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="90" cy="86" r="5" fill="#3E2723"/>
+            <path d="M90 89 L90 97" stroke="#3E2723" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Kilau Spekular -->
+            <path d="M46 58 Q90 46 134 58" stroke="rgba(255,255,255,0.75)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          </svg>
+        `;
       }
     };
 
@@ -1661,6 +1848,51 @@
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + 0.1);
+      },
+
+      // Efek Suara Langkah Lompatan Peta / Batu Pijakan
+      playStepHop() {
+        if (!this.sfxEnabled) return;
+        this.ensureAudioContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(580, now + 0.11);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      },
+
+      // Efek Suara Ketukan Peti Harta Karun (Meningkat Nadanya)
+      playChestTap(tapNumber = 1) {
+        if (!this.sfxEnabled) return;
+        this.ensureAudioContext();
+        if (!this.ctx) return;
+
+        const baseFreq = 380 + tapNumber * 160;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.16);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
       },
 
       // Efek Suara Sparkle / Whoosh 3D
@@ -1812,10 +2044,20 @@
        5. STATE_GAME
        ========================================================================== */
     const STATE_GAME = {
-      STORAGE_KEY: "petualangan_membaca_3d_v1",
-      currentScreen: "MENU",
+      STORAGE_KEY: "petualangan_membaca_3d_adv_v2",
+      currentScreen: "MAP", // "MAP" | "FREE_MENU" | "LEVEL_1" | "LEVEL_2" | "LEVEL_3" | "LEVEL_4"
       stars: 0,
       unlockedStickers: [],
+      completedStages: [],
+      unlockedBadges: [],
+
+      // Status Tahap Petualangan Aktif (null jika dalam Mode Latihan Bebas)
+      activeStage: null,
+      stageProgress: 0,
+      stageTotalSteps: 0,
+
+      // Status Modal Peti Harta Karun Interaktif
+      pendingChest: null, // { tier, title, badgeObj, stickerObj, taps, opened }
 
       l1: {
         tab: "EXPLORE",
@@ -1850,6 +2092,8 @@
             const parsed = JSON.parse(raw);
             this.stars = parsed.stars || 0;
             this.unlockedStickers = Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : [];
+            this.completedStages = Array.isArray(parsed.completedStages) ? parsed.completedStages : [];
+            this.unlockedBadges = Array.isArray(parsed.unlockedBadges) ? parsed.unlockedBadges : [];
             if (parsed.rate) AUDIO_ENGINE.rate = parsed.rate;
             if (parsed.voiceURI) AUDIO_ENGINE.selectedVoiceURI = parsed.voiceURI;
             if (typeof parsed.sfxEnabled === "boolean") AUDIO_ENGINE.sfxEnabled = parsed.sfxEnabled;
@@ -1866,6 +2110,8 @@
             JSON.stringify({
               stars: this.stars,
               unlockedStickers: this.unlockedStickers,
+              completedStages: this.completedStages,
+              unlockedBadges: this.unlockedBadges,
               rate: AUDIO_ENGINE.rate,
               voiceURI: AUDIO_ENGINE.selectedVoiceURI,
               sfxEnabled: AUDIO_ENGINE.sfxEnabled
@@ -1876,38 +2122,152 @@
         }
       },
 
-      addStar() {
-        this.stars += 1;
-        this.save();
-        UI_RENDERER.updateHeaderStats();
+      getCurrentUnlockedStageId() {
+        for (let i = 1; i <= DATA_MATERI.stages.length; i++) {
+          if (!this.completedStages.includes(i)) return i;
+        }
+        return DATA_MATERI.stages.length;
+      },
 
-        if (this.stars % 5 === 0) {
-          this.unlockNextSticker();
+      getExplorerRank() {
+        const count = this.unlockedBadges.length;
+        if (count >= 4) return { title: "Juara Membaca 3D", icon: "👑" };
+        if (count === 3) return { title: "Ahli Kata", icon: "🥇" };
+        if (count === 2) return { title: "Perangkai Kata", icon: "🥈" };
+        if (count === 1) return { title: "Penjelajah Huruf", icon: "🥉" };
+        return { title: "Pemula Ceria", icon: "🌱" };
+      },
+
+      startAdventureStage(stageId) {
+        const stage = DATA_MATERI.stages.find(s => s.id === stageId);
+        if (!stage) return;
+
+        this.activeStage = stage;
+        this.stageProgress = 0;
+        this.stageTotalSteps = stage.steps;
+
+        if (stage.levelType === "LEVEL_1") {
+          this.l1.tab = "QUIZ";
+          UI_RENDERER.prepareL1Quiz(stage);
+          UI_RENDERER.navigateTo("LEVEL_1");
+        } else if (stage.levelType === "LEVEL_2") {
+          this.l2.tab = "QUIZ";
+          UI_RENDERER.prepareL2Quiz(stage);
+          UI_RENDERER.navigateTo("LEVEL_2");
+        } else if (stage.levelType === "LEVEL_3") {
+          const pool = stage.wordIndices || DATA_MATERI.kosakata.map((_, i) => i);
+          const pickIdx = pool[Math.floor(Math.random() * pool.length)];
+          UI_RENDERER.setupLevel3Word(pickIdx);
+          UI_RENDERER.navigateTo("LEVEL_3");
+        } else if (stage.levelType === "LEVEL_4") {
+          const pool = stage.sentenceIndices || DATA_MATERI.kalimat.map((_, i) => i);
+          this.l4.sentenceIndex = pool[0];
+          this.l4.quizAnswered = false;
+          UI_RENDERER.navigateTo("LEVEL_4");
         }
       },
 
-      unlockNextSticker() {
-        const locked = DATA_MATERI.stiker.filter(s => !this.unlockedStickers.includes(s.id));
-        const chosen = locked.length > 0
-          ? locked[0]
+      /**
+       * Mencatat jawaban benar: menambah bintang & memajukan langkah pada Jalur Mini Stage
+       */
+      recordCorrectAnswer() {
+        this.stars += 1;
+        let milestoneTriggered = false;
+
+        if (this.activeStage) {
+          this.stageProgress += 1;
+          AUDIO_ENGINE.playStepHop();
+          UI_RENDERER.updateMiniTrailHUD();
+
+          if (this.stageProgress >= this.stageTotalSteps) {
+            milestoneTriggered = true;
+            this.completeCurrentStage();
+          }
+        }
+
+        // Cek bonus stiker tiap kelipatan 5 bintang (jika tidak sedang membuka peti milestone stage)
+        if (!milestoneTriggered && this.stars % 5 === 0) {
+          this.openInteractiveChest({
+            tier: "gold",
+            title: "Bonus 5 Bintang!",
+            badgeObj: null
+          });
+        }
+
+        this.save();
+        UI_RENDERER.updateHeaderStats();
+      },
+
+      completeCurrentStage() {
+        const stage = this.activeStage;
+        if (!stage) return;
+
+        if (!this.completedStages.includes(stage.id)) {
+          this.completedStages.push(stage.id);
+        }
+
+        let badgeObj = null;
+        if (stage.isMilestone && stage.badgeId) {
+          badgeObj = DATA_MATERI.lencana.find(b => b.id === stage.badgeId) || null;
+          if (badgeObj && !this.unlockedBadges.includes(badgeObj.id)) {
+            this.unlockedBadges.push(badgeObj.id);
+          }
+        }
+
+        this.save();
+        UI_RENDERER.updateHeaderStats();
+
+        setTimeout(() => {
+          if (stage.isMilestone) {
+            this.openInteractiveChest({
+              tier: stage.chestTier || "gold",
+              title: stage.title,
+              badgeObj
+            });
+          } else {
+            AUDIO_ENGINE.playFanfare();
+            CONFETTI_ENGINE.launch();
+            AUDIO_ENGINE.speak(`Hore! Tahap ${stage.title} selesai! Ayo lanjut ke titik berikutnya di peta!`);
+            UI_RENDERER.showToast(`🎉 Tahap ${stage.title} Selesai! Kembali ke Peta...`);
+            setTimeout(() => {
+              this.activeStage = null;
+              UI_RENDERER.navigateTo("MAP");
+            }, 1800);
+          }
+        }, 650);
+      },
+
+      openInteractiveChest({ tier, title, badgeObj }) {
+        const lockedStickers = DATA_MATERI.stiker.filter(s => !this.unlockedStickers.includes(s.id));
+        const stickerObj = lockedStickers.length > 0
+          ? lockedStickers[0]
           : DATA_MATERI.stiker[Math.floor(Math.random() * DATA_MATERI.stiker.length)];
 
-        if (!this.unlockedStickers.includes(chosen.id)) {
-          this.unlockedStickers.push(chosen.id);
+        if (stickerObj && !this.unlockedStickers.includes(stickerObj.id)) {
+          this.unlockedStickers.push(stickerObj.id);
           this.save();
           UI_RENDERER.updateHeaderStats();
         }
 
-        setTimeout(() => {
-          AUDIO_ENGINE.playFanfare();
-          CONFETTI_ENGINE.launch();
-          UI_RENDERER.showRewardModal(chosen);
-        }, 700);
+        this.pendingChest = {
+          tier: tier || "gold",
+          title: title || "Peti Harta Karun",
+          badgeObj,
+          stickerObj,
+          taps: 0,
+          opened: false,
+          returnToMap: Boolean(this.activeStage)
+        };
+
+        UI_RENDERER.showInteractiveChestModal();
       },
 
       resetAll() {
         this.stars = 0;
         this.unlockedStickers = [];
+        this.completedStages = [];
+        this.unlockedBadges = [];
+        this.activeStage = null;
         this.save();
         UI_RENDERER.updateHeaderStats();
       }
@@ -1918,6 +2278,7 @@
        ========================================================================== */
     const UI_RENDERER = {
       toastTimer: null,
+      passportTab: "MILESTONES",
 
       init() {
         this.updateHeaderStats();
@@ -1927,7 +2288,7 @@
           document.getElementById("settings-ring-circle"),
           () => this.openSettingsModal()
         );
-        this.navigateTo("MENU");
+        this.navigateTo("MAP");
       },
 
       showToast(msg) {
@@ -2038,31 +2399,61 @@
         const left = document.getElementById("header-left");
         if (!left) return;
 
-        if (STATE_GAME.currentScreen === "MENU") {
+        if (STATE_GAME.currentScreen === "MAP") {
+          const rank = STATE_GAME.getExplorerRank();
           left.innerHTML = `
             <div class="clay-panel !rounded-full px-3.5 py-1.5 flex items-center gap-2">
-              <span class="text-2xl">🦉</span>
-              <span class="font-black text-sky-950 text-base sm:text-lg tracking-tight">Petualangan Membaca 3D</span>
+              <span class="text-2xl">${rank.icon}</span>
+              <div>
+                <div class="font-black text-sky-950 text-sm sm:text-base leading-tight">Peta Petualangan 3D</div>
+                <div class="text-[11px] font-extrabold text-amber-700 leading-none">${rank.title} (${STATE_GAME.completedStages.length}/16)</div>
+              </div>
             </div>
+            <button id="btn-goto-free" type="button" class="btn-clay clay-blue px-3.5 py-2 text-xs sm:text-sm">
+              🎮 Latihan Bebas
+            </button>
           `;
-        } else {
+          document.getElementById("btn-goto-free").addEventListener("click", (e) => {
+            e.stopPropagation();
+            AUDIO_ENGINE.playPop();
+            STATE_GAME.activeStage = null;
+            this.navigateTo("FREE_MENU");
+          });
+        } else if (STATE_GAME.currentScreen === "FREE_MENU") {
           left.innerHTML = `
-            <button id="btn-back-menu" type="button" class="btn-clay clay-white px-3.5 sm:px-4 py-2 text-sm sm:text-base" title="Tahan 2 detik untuk kembali ke Menu Utama">
+            <button id="btn-back-map-direct" type="button" class="btn-clay clay-green px-4 py-2 text-sm sm:text-base">
+              🗺️ Peta Petualangan
+            </button>
+          `;
+          document.getElementById("btn-back-map-direct").addEventListener("click", (e) => {
+            e.stopPropagation();
+            AUDIO_ENGINE.playPop();
+            STATE_GAME.activeStage = null;
+            this.navigateTo("MAP");
+          });
+        } else {
+          const backLabel = STATE_GAME.activeStage ? "Peta" : "Menu";
+          const targetScreen = STATE_GAME.activeStage ? "MAP" : "FREE_MENU";
+          left.innerHTML = `
+            <button id="btn-back-menu" type="button" class="btn-clay clay-white px-3.5 sm:px-4 py-2 text-sm sm:text-base" title="Tahan 2 detik untuk keluar">
               <span class="relative inline-flex items-center justify-center w-7 h-7">
                 <svg class="gate-ring-svg w-7 h-7 absolute inset-0" viewBox="0 0 28 28">
                   <circle cx="14" cy="14" r="12" fill="none" stroke="#E2E8F0" stroke-width="3" />
                   <circle id="menu-ring-circle" class="gate-ring-circle" cx="14" cy="14" r="12" fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round" />
                 </svg>
-                <span class="text-base">🏝️</span>
+                <span class="text-base">🗺️</span>
               </span>
-              <span class="font-extrabold">Menu Utama</span>
+              <span class="font-extrabold">${backLabel}</span>
               <span class="text-[11px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full">Tahan 2d</span>
             </button>
           `;
           this.setupParentalGateButton(
             document.getElementById("btn-back-menu"),
             document.getElementById("menu-ring-circle"),
-            () => this.navigateTo("MENU")
+            () => {
+              STATE_GAME.activeStage = null;
+              this.navigateTo(targetScreen);
+            }
           );
         }
       },
@@ -2073,32 +2464,231 @@
         STATE_GAME.currentScreen = screen;
         this.renderHeaderLeft();
 
-        if (screen === "MENU") this.renderMenu();
+        if (screen === "MAP") this.renderAdventureMap();
+        else if (screen === "FREE_MENU") this.renderMenu();
         else if (screen === "LEVEL_1") this.renderLevel1();
         else if (screen === "LEVEL_2") this.renderLevel2();
         else if (screen === "LEVEL_3") this.renderLevel3();
         else if (screen === "LEVEL_4") this.renderLevel4();
       },
 
+      /**
+       * Render Jalur Progres Mini di Dalam Stage Petualangan (In-Stage Adventure Trail)
+       */
+      getMiniTrailHTML() {
+        const stage = STATE_GAME.activeStage;
+        if (!stage) return "";
+
+        const total = STATE_GAME.stageTotalSteps;
+        const current = STATE_GAME.stageProgress;
+        const stepsArr = [];
+
+        for (let i = 0; i <= total; i++) {
+          const isFinish = i === total;
+          const isPassed = i < current;
+          const isCurrent = i === current;
+
+          stepsArr.push(`
+            <div class="relative flex flex-col items-center">
+              ${isCurrent ? `<div class="text-2xl sm:text-3xl -mb-1 anim-hop drop-shadow">🦉</div>` : `<div class="h-6 sm:h-7"></div>`}
+              <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-black text-sm sm:text-base border-3 border-white shadow-md transition-all ${
+                isFinish
+                  ? "bg-gradient-to-br from-amber-300 to-orange-400 text-amber-950 scale-110"
+                  : isPassed
+                  ? "bg-emerald-400 text-white"
+                  : isCurrent
+                  ? "bg-sky-400 text-white ring-4 ring-amber-300"
+                  : "bg-slate-200 text-slate-400"
+              }">
+                ${isFinish ? (stage.isMilestone ? "🎁" : "🚩") : isPassed ? "⭐" : i + 1}
+              </div>
+            </div>
+          `);
+
+          if (i < total) {
+            stepsArr.push(`
+              <div class="flex-1 h-2.5 rounded-full mt-6 ${i < current ? "bg-emerald-400" : "bg-slate-200"} transition-colors"></div>
+            `);
+          }
+        }
+
+        return `
+          <div id="mini-trail-hud" class="clay-panel px-4 py-2.5 sm:px-6 sm:py-3 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+              <span class="text-sky-900">🗺️ ${stage.islandName} • Tahap ${stage.id}: ${stage.title}</span>
+              <span class="text-amber-700">${current} / ${total} Langkah</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 sm:gap-2 px-1">
+              ${stepsArr.join("")}
+            </div>
+          </div>
+        `;
+      },
+
+      updateMiniTrailHUD() {
+        const hud = document.getElementById("mini-trail-hud");
+        if (hud && STATE_GAME.activeStage) {
+          hud.outerHTML = this.getMiniTrailHTML();
+        }
+      },
+
       /* ========================================================================
-         LAYAR MENU UTAMA 3D (PETA 4 PULAU BELAJAR)
+         LAYAR UTAMA: PETA DUNIA PETUALANGAN 3D (16 STAGES MELINTASI 4 PULAU)
+         ======================================================================== */
+      renderAdventureMap() {
+        const app = document.getElementById("app-container");
+        const activeId = STATE_GAME.getCurrentUnlockedStageId();
+        const activeStageObj = DATA_MATERI.stages.find(s => s.id === activeId) || DATA_MATERI.stages[0];
+        const rank = STATE_GAME.getExplorerRank();
+
+        const islandsMeta = [
+          { id: 1, name: "Pulau 1: Lembah Huruf", badge: "Kenal Huruf A–Z", bg: "from-sky-100/95 via-blue-50/90 to-cyan-100/95", border: "border-sky-300", tagColor: "bg-sky-600" },
+          { id: 2, name: "Pulau 2: Hutan Suku Kata", badge: "Rangkai Konsonan + Vokal", bg: "from-emerald-100/95 via-green-50/90 to-lime-100/95", border: "border-emerald-300", tagColor: "bg-emerald-600" },
+          { id: 3, name: "Pulau 3: Kota Kata Ajaib", badge: "Susun Kata Bergambar", bg: "from-amber-100/95 via-orange-50/90 to-yellow-100/95", border: "border-orange-300", tagColor: "bg-orange-600" },
+          { id: 4, name: "Pulau 4: Kastil Cerita", badge: "Baca Kalimat Pendek", bg: "from-pink-100/95 via-rose-50/90 to-purple-100/95", border: "border-pink-300", tagColor: "bg-pink-600" }
+        ];
+
+        app.innerHTML = `
+          <div class="w-full max-w-5xl mx-auto flex flex-col gap-4 py-1">
+            <!-- Banner Status Penjelajah & Tombol Lanjut Cepat -->
+            <div class="clay-panel tilt-3d p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3 sm:gap-4 text-center sm:text-left">
+                ${SVG_3D_ART.getOwlMascot3D(88)}
+                <div>
+                  <div class="inline-flex items-center gap-1.5 bg-amber-200 text-amber-950 font-black text-xs px-3 py-0.5 rounded-full mb-1">
+                    <span>${rank.icon} Peringkat: ${rank.title}</span>
+                    <span>•</span>
+                    <span>${STATE_GAME.completedStages.length}/16 Tahap</span>
+                  </div>
+                  <h1 class="text-xl sm:text-3xl font-black text-slate-800 leading-tight">
+                    Petualangan Membaca 3D
+                  </h1>
+                  <p class="text-xs sm:text-sm font-bold text-slate-600">
+                    Tujuan berikutnya: <span class="text-sky-700 font-black">Tahap ${activeStageObj.id} (${activeStageObj.title})</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 w-full sm:w-auto justify-center">
+                <button id="btn-play-next-stage" type="button" class="btn-clay clay-green px-6 py-3.5 text-base sm:text-xl flex-1 sm:flex-initial">
+                  ▶️ Mulai Tahap ${activeStageObj.id}
+                </button>
+              </div>
+            </div>
+
+            <!-- Peta 4 Pulau dengan Jalur Batu Pijakan Berliku -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              ${islandsMeta.map(isl => {
+                const islandStages = DATA_MATERI.stages.filter(s => s.island === isl.id);
+                const doneCount = islandStages.filter(s => STATE_GAME.completedStages.includes(s.id)).length;
+
+                return `
+                  <div class="clay-panel p-4 sm:p-5 bg-gradient-to-br ${isl.bg} border-4 ${isl.border} flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                      <div>
+                        <span class="${isl.tagColor} text-white text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+                          ${isl.badge}
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-black text-slate-800 mt-1">${isl.name}</h2>
+                      </div>
+                      <span class="bg-white/90 text-slate-700 font-black text-xs px-3 py-1 rounded-full shadow-sm">
+                        ${doneCount}/${islandStages.length} ⭐
+                      </span>
+                    </div>
+
+                    <!-- Jalur Batu Pijakan Berliku (Winding Stepping Stones) -->
+                    <div class="relative py-3 px-2">
+                      <!-- Garis Penghubung SVG Berliku -->
+                      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 130" preserveAspectRatio="none">
+                        <path d="M 55 85 Q 115 20, 155 45 T 255 85 T 350 45" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="14" stroke-linecap="round"/>
+                        <path d="M 55 85 Q 115 20, 155 45 T 255 85 T 350 45" fill="none" stroke="#94A3B8" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round"/>
+                      </svg>
+
+                      <div class="relative z-10 grid grid-cols-4 gap-2 items-center">
+                        ${islandStages.map((st, idx) => {
+                          const isCompleted = STATE_GAME.completedStages.includes(st.id);
+                          const isCurrent = st.id === activeId;
+                          const isUnlocked = st.id <= activeId;
+                          const offsetClass = idx % 2 === 0 ? "translate-y-4" : "-translate-y-3";
+
+                          let btnStyle = "clay-white opacity-65";
+                          if (isCompleted) btnStyle = "clay-green";
+                          else if (isCurrent) btnStyle = "clay-yellow node-active-pulse scale-105";
+                          else if (st.isMilestone) btnStyle = "clay-orange opacity-75";
+
+                          return `
+                            <div class="flex flex-col items-center ${offsetClass}">
+                              <!-- Maskot Oli Berdiri di Atas Node Aktif -->
+                              ${isCurrent ? `<div class="text-3xl sm:text-4xl -mb-2 anim-hop drop-shadow-md z-20" title="Oli ada di sini!">🦉</div>` : `<div class="h-7"></div>`}
+
+                              <button type="button" data-stage-id="${st.id}" data-unlocked="${isUnlocked}" class="map-stage-node btn-clay ${btnStyle} w-16 h-16 sm:w-20 sm:h-20 !rounded-full flex flex-col items-center justify-center p-1 relative">
+                                <span class="text-2xl sm:text-3xl leading-none">${isUnlocked ? st.icon : "🔒"}</span>
+                                <span class="text-[11px] font-black mt-0.5">${st.isMilestone ? "PETI" : `T.${st.id}`}</span>
+                                ${isCompleted ? `<span class="absolute -top-1 -right-1 bg-white text-emerald-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-black shadow border border-emerald-200">✓</span>` : ""}
+                              </button>
+
+                              <span class="mt-1.5 text-[11px] sm:text-xs font-extrabold text-slate-800 bg-white/85 px-2 py-0.5 rounded-full shadow-sm text-center line-clamp-1 max-w-[95px]">
+                                ${st.title}
+                              </span>
+                            </div>
+                          `;
+                        }).join("")}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll(".tilt-3d").forEach(el => this.attach3DTilt(el));
+
+        document.getElementById("btn-play-next-stage").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          STATE_GAME.startAdventureStage(activeId);
+        });
+
+        document.querySelectorAll(".map-stage-node").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const stageId = Number(btn.getAttribute("data-stage-id"));
+            const unlocked = btn.getAttribute("data-unlocked") === "true";
+
+            if (unlocked) {
+              AUDIO_ENGINE.playPop();
+              STATE_GAME.startAdventureStage(stageId);
+            } else {
+              AUDIO_ENGINE.playBoing();
+              btn.classList.remove("anim-wobble");
+              void btn.offsetWidth;
+              btn.classList.add("anim-wobble");
+              AUDIO_ENGINE.speak(`Selesaikan Tahap ${activeId} dulu ya untuk membuka tahap ini!`);
+              this.showToast(`🔒 Selesaikan Tahap ${activeId} dulu untuk membuka Tahap ${stageId}!`);
+            }
+          });
+        });
+      },
+
+      /* ========================================================================
+         LAYAR MODE LATIHAN BEBAS (4 PULAU KATEGORI)
          ======================================================================== */
       renderMenu() {
         const app = document.getElementById("app-container");
         app.innerHTML = `
           <div class="w-full max-w-5xl mx-auto flex flex-col items-center text-center py-2">
-            <!-- Hero Banner 3D dengan Maskot Burung Hantu 3D -->
             <div class="clay-panel tilt-3d flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mb-5 sm:mb-7 px-6 py-4">
-              ${SVG_3D_ART.getOwlMascot3D(104)}
+              ${SVG_3D_ART.getOwlMascot3D(96)}
               <div class="text-center sm:text-left">
-                <span class="inline-block bg-amber-200 text-amber-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full mb-1 shadow-sm">
-                  ✨ Dunia 3D • Usia 3 – 7 Tahun ✨
+                <span class="inline-block bg-sky-200 text-sky-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full mb-1 shadow-sm">
+                  🎮 Mode Latihan Bebas
                 </span>
-                <h1 class="text-2xl sm:text-4xl font-black text-slate-800 leading-tight">
-                  Petualangan Membaca 3D
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight">
+                  Pilih Materi Belajar Bebas
                 </h1>
-                <p class="text-slate-600 font-bold text-sm sm:text-base mt-0.5">
-                  Pilih pulau petualanganmu di bawah ini ya!
+                <p class="text-slate-600 font-bold text-sm mt-0.5">
+                  Berlatih kapan saja tanpa urutan peta petualangan!
                 </p>
               </div>
               <button id="btn-greet-owl" type="button" class="btn-clay clay-yellow px-5 py-3 text-base sm:ml-2">
@@ -2106,11 +2696,10 @@
               </button>
             </div>
 
-            <!-- Grid 4 Pulau Belajar 3D -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full">
               <button type="button" data-level="LEVEL_1" class="island-card tilt-3d btn-clay clay-blue p-5 sm:p-6 flex flex-col items-center text-center">
                 <div class="w-full flex items-center justify-between mb-2">
-                  <span class="bg-white/95 text-sky-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">PULAU 1</span>
+                  <span class="bg-white/95 text-sky-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">MATERI 1</span>
                   <span class="text-3xl sm:text-4xl anim-float-3d">🏝️</span>
                 </div>
                 <div class="text-5xl sm:text-6xl my-2 font-black tracking-wider bg-white/35 px-6 py-2.5 rounded-3xl shadow-inner">
@@ -2122,7 +2711,7 @@
 
               <button type="button" data-level="LEVEL_2" class="island-card tilt-3d btn-clay clay-green p-5 sm:p-6 flex flex-col items-center text-center">
                 <div class="w-full flex items-center justify-between mb-2">
-                  <span class="bg-white/95 text-emerald-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">PULAU 2</span>
+                  <span class="bg-white/95 text-emerald-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">MATERI 2</span>
                   <span class="text-3xl sm:text-4xl anim-float-3d anim-delay-1">🌋</span>
                 </div>
                 <div class="text-4xl sm:text-5xl my-2 font-black bg-white/35 px-6 py-3 rounded-3xl shadow-inner">
@@ -2134,7 +2723,7 @@
 
               <button type="button" data-level="LEVEL_3" class="island-card tilt-3d btn-clay clay-orange p-5 sm:p-6 flex flex-col items-center text-center">
                 <div class="w-full flex items-center justify-between mb-2">
-                  <span class="bg-white/95 text-orange-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">PULAU 3</span>
+                  <span class="bg-white/95 text-orange-950 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">MATERI 3</span>
                   <span class="text-3xl sm:text-4xl anim-float-3d anim-delay-2">🎪</span>
                 </div>
                 <div class="text-4xl sm:text-5xl my-2 font-black bg-white/40 px-6 py-2.5 rounded-3xl shadow-inner flex items-center gap-2">
@@ -2146,7 +2735,7 @@
 
               <button type="button" data-level="LEVEL_4" class="island-card tilt-3d btn-clay clay-pink p-5 sm:p-6 flex flex-col items-center text-center">
                 <div class="w-full flex items-center justify-between mb-2">
-                  <span class="bg-white/95 text-pink-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">PULAU 4</span>
+                  <span class="bg-white/95 text-pink-900 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-sm">MATERI 4</span>
                   <span class="text-3xl sm:text-4xl anim-float-3d">🏰</span>
                 </div>
                 <div class="text-3xl sm:text-4xl my-2 font-black bg-white/25 px-6 py-3 rounded-3xl shadow-inner">
@@ -2164,13 +2753,14 @@
         document.getElementById("btn-greet-owl").addEventListener("click", (e) => {
           e.stopPropagation();
           AUDIO_ENGINE.playPop();
-          AUDIO_ENGINE.speak("Halo adik pintar! Selamat datang di Petualangan Membaca tiga D. Ayo pilih pulau yang ingin kamu mainkan!");
+          AUDIO_ENGINE.speak("Ini adalah Mode Latihan Bebas. Pilih materi mana saja yang ingin kamu latih hari ini!");
         });
 
         document.querySelectorAll(".island-card").forEach(btn => {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
             AUDIO_ENGINE.playPop();
+            STATE_GAME.activeStage = null;
             this.navigateTo(btn.getAttribute("data-level"));
           });
         });
@@ -2184,7 +2774,8 @@
         const isExplore = STATE_GAME.l1.tab === "EXPLORE";
 
         app.innerHTML = `
-          <div class="w-full max-w-5xl mx-auto flex flex-col gap-4">
+          <div class="w-full max-w-5xl mx-auto flex flex-col gap-3">
+            ${this.getMiniTrailHTML()}
             <div class="clay-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
                 <span class="text-3xl">🏝️</span>
@@ -2218,14 +2809,14 @@
           e.stopPropagation();
           AUDIO_ENGINE.playPop();
           STATE_GAME.l1.tab = "QUIZ";
-          this.prepareL1Quiz();
+          this.prepareL1Quiz(STATE_GAME.activeStage);
           this.renderLevel1();
         });
 
         if (isExplore) {
           this.renderL1Explore();
         } else {
-          if (!STATE_GAME.l1.quizTarget) this.prepareL1Quiz();
+          if (!STATE_GAME.l1.quizTarget) this.prepareL1Quiz(STATE_GAME.activeStage);
           this.renderL1Quiz();
         }
       },
@@ -2334,10 +2925,18 @@
         });
       },
 
-      prepareL1Quiz() {
-        const shuffled = [...DATA_MATERI.huruf].sort(() => Math.random() - 0.5);
-        STATE_GAME.l1.quizTarget = shuffled[0];
-        STATE_GAME.l1.quizOptions = [shuffled[0], shuffled[1], shuffled[2]].sort(() => Math.random() - 0.5);
+      prepareL1Quiz(stageObj = null) {
+        let pool = DATA_MATERI.huruf;
+        if (stageObj && Array.isArray(stageObj.filterLetters) && stageObj.filterLetters.length > 0) {
+          pool = DATA_MATERI.huruf.filter(h => stageObj.filterLetters.includes(h.upper));
+        }
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        const distractors = DATA_MATERI.huruf
+          .filter(h => h.upper !== target.upper)
+          .sort(() => Math.random() - 0.5);
+
+        STATE_GAME.l1.quizTarget = target;
+        STATE_GAME.l1.quizOptions = [target, distractors[0], distractors[1]].sort(() => Math.random() - 0.5);
         STATE_GAME.l1.quizSolved = false;
       },
 
@@ -2398,20 +2997,25 @@
               AUDIO_ENGINE.playChime();
               btn.classList.add("anim-bounce", "ring-8", "ring-amber-300");
               const praise = AUDIO_ENGINE.praise();
-              STATE_GAME.addStar();
+              STATE_GAME.recordCorrectAnswer();
+
+              const isStageDone = STATE_GAME.activeStage && STATE_GAME.stageProgress >= STATE_GAME.stageTotalSteps;
 
               fb.innerHTML = `
                 <div class="flex flex-wrap items-center justify-center gap-3">
                   <span class="text-xl sm:text-2xl font-black text-emerald-700">🎉 ${praise} Itu huruf ${target.upper}!</span>
-                  <button id="l1-next-quiz" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Soal Berikutnya ➡️</button>
+                  ${!isStageDone ? `<button id="l1-next-quiz" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Soal Berikutnya ➡️</button>` : ""}
                 </div>
               `;
-              document.getElementById("l1-next-quiz").addEventListener("click", (ev) => {
-                ev.stopPropagation();
-                AUDIO_ENGINE.playPop();
-                this.prepareL1Quiz();
-                this.renderL1Quiz();
-              });
+              const nextBtn = document.getElementById("l1-next-quiz");
+              if (nextBtn) {
+                nextBtn.addEventListener("click", (ev) => {
+                  ev.stopPropagation();
+                  AUDIO_ENGINE.playPop();
+                  this.prepareL1Quiz(STATE_GAME.activeStage);
+                  this.renderL1Quiz();
+                });
+              }
             } else {
               AUDIO_ENGINE.playBoing();
               btn.classList.remove("anim-wobble");
@@ -2436,7 +3040,8 @@
         const isCombine = STATE_GAME.l2.tab === "COMBINE";
 
         app.innerHTML = `
-          <div class="w-full max-w-5xl mx-auto flex flex-col gap-4">
+          <div class="w-full max-w-5xl mx-auto flex flex-col gap-3">
+            ${this.getMiniTrailHTML()}
             <div class="clay-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
                 <span class="text-3xl">🌋</span>
@@ -2470,13 +3075,13 @@
           e.stopPropagation();
           AUDIO_ENGINE.playPop();
           STATE_GAME.l2.tab = "QUIZ";
-          this.prepareL2Quiz();
+          this.prepareL2Quiz(STATE_GAME.activeStage);
           this.renderLevel2();
         });
 
         if (isCombine) this.renderL2Combine();
         else {
-          if (!STATE_GAME.l2.quizTargetSyllable) this.prepareL2Quiz();
+          if (!STATE_GAME.l2.quizTargetSyllable) this.prepareL2Quiz(STATE_GAME.activeStage);
           this.renderL2Quiz();
         }
       },
@@ -2625,9 +3230,12 @@
         });
       },
 
-      prepareL2Quiz() {
+      prepareL2Quiz(stageObj = null) {
         const cons = DATA_MATERI.konsonan[Math.floor(Math.random() * DATA_MATERI.konsonan.length)];
-        const vow = DATA_MATERI.vokal[Math.floor(Math.random() * DATA_MATERI.vokal.length)];
+        const vowelPool = (stageObj && Array.isArray(stageObj.filterVowels) && stageObj.filterVowels.length > 0)
+          ? stageObj.filterVowels
+          : DATA_MATERI.vokal;
+        const vow = vowelPool[Math.floor(Math.random() * vowelPool.length)];
         STATE_GAME.l2.quizConsonant = cons;
         STATE_GAME.l2.quizTargetSyllable = cons + vow;
         STATE_GAME.l2.quizSolved = false;
@@ -2685,20 +3293,25 @@
               AUDIO_ENGINE.playChime();
               btn.classList.add("anim-bounce", "ring-8", "ring-amber-300");
               const praise = AUDIO_ENGINE.praise();
-              STATE_GAME.addStar();
+              STATE_GAME.recordCorrectAnswer();
+
+              const isStageDone = STATE_GAME.activeStage && STATE_GAME.stageProgress >= STATE_GAME.stageTotalSteps;
 
               fb.innerHTML = `
                 <div class="flex flex-wrap items-center justify-center gap-3">
                   <span class="text-xl sm:text-2xl font-black text-emerald-700">🎉 ${praise} Itu bunyi "${target.toLowerCase()}"!</span>
-                  <button id="l2-next-quiz" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Lanjut ➡️</button>
+                  ${!isStageDone ? `<button id="l2-next-quiz" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Lanjut ➡️</button>` : ""}
                 </div>
               `;
-              document.getElementById("l2-next-quiz").addEventListener("click", (ev) => {
-                ev.stopPropagation();
-                AUDIO_ENGINE.playPop();
-                this.prepareL2Quiz();
-                this.renderL2Quiz();
-              });
+              const nextBtn = document.getElementById("l2-next-quiz");
+              if (nextBtn) {
+                nextBtn.addEventListener("click", (ev) => {
+                  ev.stopPropagation();
+                  AUDIO_ENGINE.playPop();
+                  this.prepareL2Quiz(STATE_GAME.activeStage);
+                  this.renderL2Quiz();
+                });
+              }
             } else {
               AUDIO_ENGINE.playBoing();
               btn.classList.remove("anim-wobble");
@@ -2747,7 +3360,8 @@
           : `<span class="text-7xl sm:text-8xl anim-float-3d">${item.emoji}</span>`;
 
         app.innerHTML = `
-          <div class="w-full max-w-4xl mx-auto flex flex-col gap-4">
+          <div class="w-full max-w-4xl mx-auto flex flex-col gap-3">
+            ${this.getMiniTrailHTML()}
             <div class="clay-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="text-3xl">🎪</span>
@@ -2870,7 +3484,9 @@
         if (formed === targetClean) {
           STATE_GAME.l3.solved = true;
           AUDIO_ENGINE.playChime();
-          STATE_GAME.addStar();
+          STATE_GAME.recordCorrectAnswer();
+
+          const isStageDone = STATE_GAME.activeStage && STATE_GAME.stageProgress >= STATE_GAME.stageTotalSteps;
 
           const seq = item.syllables.map((syl, i) => ({
             speech: syl.toLowerCase(),
@@ -2897,15 +3513,25 @@
                 fb.innerHTML = `
                   <div class="flex flex-wrap items-center justify-center gap-3">
                     <span class="text-xl sm:text-2xl font-black text-emerald-700">🎉 ${praise} ${item.word}!</span>
-                    <button id="l3-next-word" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Kata Berikutnya ➡️</button>
+                    ${!isStageDone ? `<button id="l3-next-word" type="button" class="btn-clay clay-green px-6 py-3 text-lg">Kata Berikutnya ➡️</button>` : ""}
                   </div>
                 `;
-                document.getElementById("l3-next-word").addEventListener("click", (ev) => {
-                  ev.stopPropagation();
-                  AUDIO_ENGINE.playPop();
-                  this.setupLevel3Word(STATE_GAME.l3.wordIndex + 1);
-                  this.renderLevel3();
-                });
+                const nextBtn = document.getElementById("l3-next-word");
+                if (nextBtn) {
+                  nextBtn.addEventListener("click", (ev) => {
+                    ev.stopPropagation();
+                    AUDIO_ENGINE.playPop();
+                    const stage = STATE_GAME.activeStage;
+                    if (stage && Array.isArray(stage.wordIndices) && stage.wordIndices.length > 0) {
+                      const others = stage.wordIndices.filter(idx => idx !== STATE_GAME.l3.wordIndex);
+                      const nextIdx = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : stage.wordIndices[0];
+                      this.setupLevel3Word(nextIdx);
+                    } else {
+                      this.setupLevel3Word(STATE_GAME.l3.wordIndex + 1);
+                    }
+                    this.renderLevel3();
+                  });
+                }
               }
             }
           );
@@ -2940,7 +3566,8 @@
         const item = DATA_MATERI.kalimat[idx];
 
         app.innerHTML = `
-          <div class="w-full max-w-4xl mx-auto flex flex-col gap-4">
+          <div class="w-full max-w-4xl mx-auto flex flex-col gap-3">
+            ${this.getMiniTrailHTML()}
             <div class="clay-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="text-3xl">🏰</span>
@@ -3058,21 +3685,33 @@
               btn.classList.remove("clay-white");
               btn.classList.add("clay-green", "anim-bounce");
               const praise = AUDIO_ENGINE.praise();
-              STATE_GAME.addStar();
+              STATE_GAME.recordCorrectAnswer();
+
+              const isStageDone = STATE_GAME.activeStage && STATE_GAME.stageProgress >= STATE_GAME.stageTotalSteps;
 
               fb.innerHTML = `
                 <div class="flex flex-wrap items-center justify-center gap-3">
                   <span class="text-lg sm:text-xl font-black text-emerald-700">🎉 ${praise} Jawabannya ${label}!</span>
-                  <button id="l4-next-btn" type="button" class="btn-clay clay-pink px-6 py-2.5 text-base sm:text-lg">Cerita Berikutnya ➡️</button>
+                  ${!isStageDone ? `<button id="l4-next-btn" type="button" class="btn-clay clay-pink px-6 py-2.5 text-base sm:text-lg">Cerita Berikutnya ➡️</button>` : ""}
                 </div>
               `;
-              document.getElementById("l4-next-btn").addEventListener("click", (ev) => {
-                ev.stopPropagation();
-                AUDIO_ENGINE.playPop();
-                STATE_GAME.l4.sentenceIndex += 1;
-                STATE_GAME.l4.quizAnswered = false;
-                this.renderLevel4();
-              });
+              const nextBtn = document.getElementById("l4-next-btn");
+              if (nextBtn) {
+                nextBtn.addEventListener("click", (ev) => {
+                  ev.stopPropagation();
+                  AUDIO_ENGINE.playPop();
+                  const stage = STATE_GAME.activeStage;
+                  if (stage && Array.isArray(stage.sentenceIndices) && stage.sentenceIndices.length > 0) {
+                    const pos = stage.sentenceIndices.indexOf(STATE_GAME.l4.sentenceIndex);
+                    const nextPos = (pos + 1) % stage.sentenceIndices.length;
+                    STATE_GAME.l4.sentenceIndex = stage.sentenceIndices[nextPos];
+                  } else {
+                    STATE_GAME.l4.sentenceIndex += 1;
+                  }
+                  STATE_GAME.l4.quizAnswered = false;
+                  this.renderLevel4();
+                });
+              }
             } else {
               AUDIO_ENGINE.playBoing();
               btn.classList.remove("anim-wobble");
@@ -3090,13 +3729,13 @@
       },
 
       /* ========================================================================
-         MODAL BUKU STIKER, HADIAH & PENGATURAN ORANG TUA
+         MODAL PASPOR PENJELAJAH (MILESTONE & BUKU STIKER), PETI 3D & PENGATURAN
          ======================================================================== */
       setupGlobalModals() {
         document.getElementById("btn-open-stickers").addEventListener("click", (e) => {
           e.stopPropagation();
           AUDIO_ENGINE.playPop();
-          this.openStickerBook();
+          this.openStickerBook("MILESTONES");
         });
         document.getElementById("btn-close-stickers").addEventListener("click", (e) => {
           e.stopPropagation();
@@ -3105,129 +3744,317 @@
           document.getElementById("modal-stickers").classList.remove("flex");
         });
 
+        document.getElementById("tab-passport-milestones").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          this.passportTab = "MILESTONES";
+          this.renderPassportContent();
+        });
+
+        document.getElementById("tab-passport-stickers").addEventListener("click", (e) => {
+          e.stopPropagation();
+          AUDIO_ENGINE.playPop();
+          this.passportTab = "STICKERS";
+          this.renderPassportContent();
+        });
+
+        // Interaksi Ketuk Peti Harta Karun 3D (3 Kali Ketukan)
+        document.getElementById("reward-sticker-display").addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.handleChestTap();
+        });
+
         document.getElementById("btn-claim-reward").addEventListener("click", (e) => {
           e.stopPropagation();
           AUDIO_ENGINE.playPop();
-          document.getElementById("modal-reward").classList.add("hidden");
-          document.getElementById("modal-reward").classList.remove("flex");
+          const modal = document.getElementById("modal-reward");
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+
+          const wasStage = STATE_GAME.pendingChest && STATE_GAME.pendingChest.returnToMap;
+          STATE_GAME.pendingChest = null;
+          if (wasStage) {
+            STATE_GAME.activeStage = null;
+            this.navigateTo("MAP");
+          }
         });
 
         document.getElementById("btn-close-settings").addEventListener("click", (e) => {
           e.stopPropagation();
           AUDIO_ENGINE.playPop();
-          document.getElementById("modal-settings").classList.add("hidden");
-          document.getElementById("modal-settings").classList.remove("flex");
+          const modal = document.getElementById("modal-settings");
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
         });
 
-        document.getElementById("voice-select").addEventListener("change", (e) => {
-          AUDIO_ENGINE.selectedVoiceURI = e.target.value;
+        const voiceSelect = document.getElementById("voice-select");
+        voiceSelect.addEventListener("change", () => {
+          AUDIO_ENGINE.selectedVoiceURI = voiceSelect.value;
           STATE_GAME.save();
         });
 
         const rateSlider = document.getElementById("voice-rate-slider");
         const rateLabel = document.getElementById("rate-value-label");
         rateSlider.value = AUDIO_ENGINE.rate;
-        rateLabel.textContent = `${AUDIO_ENGINE.rate.toFixed(2)}x`;
-
-        rateSlider.addEventListener("input", (e) => {
-          AUDIO_ENGINE.rate = parseFloat(e.target.value);
+        rateLabel.textContent = `${Number(AUDIO_ENGINE.rate).toFixed(2)}x`;
+        rateSlider.addEventListener("input", () => {
+          AUDIO_ENGINE.rate = parseFloat(rateSlider.value);
           rateLabel.textContent = `${AUDIO_ENGINE.rate.toFixed(2)}x`;
           STATE_GAME.save();
         });
 
         const sfxBtn = document.getElementById("btn-toggle-sfx");
-        const updateSfxBtn = () => {
+        const syncSfxBtn = () => {
           sfxBtn.textContent = AUDIO_ENGINE.sfxEnabled ? "Aktif 🔊" : "Mati 🔇";
           sfxBtn.className = `btn-clay ${AUDIO_ENGINE.sfxEnabled ? "clay-green" : "clay-white"} px-4 py-2 text-sm`;
         };
-        updateSfxBtn();
-
+        syncSfxBtn();
         sfxBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           AUDIO_ENGINE.sfxEnabled = !AUDIO_ENGINE.sfxEnabled;
           if (AUDIO_ENGINE.sfxEnabled) AUDIO_ENGINE.playPop();
-          updateSfxBtn();
+          syncSfxBtn();
           STATE_GAME.save();
         });
 
         document.getElementById("btn-test-voice").addEventListener("click", (e) => {
           e.stopPropagation();
           AUDIO_ENGINE.playPop();
-          AUDIO_ENGINE.speak("Halo Ayah dan Bunda! Suara pemandu Petualangan Membaca tiga D siap digunakan.");
+          AUDIO_ENGINE.speak("Halo! Selamat datang di Petualangan Membaca Tiga D! Ayo kita belajar bersama.");
         });
 
-        let resetConfirmStep = false;
+        let confirmReset = false;
         const resetBtn = document.getElementById("btn-reset-progress");
         resetBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (!resetConfirmStep) {
-            resetConfirmStep = true;
+          if (!confirmReset) {
+            confirmReset = true;
             resetBtn.textContent = "Klik Sekali Lagi untuk Yakin!";
             resetBtn.classList.remove("clay-orange");
             resetBtn.classList.add("clay-pink");
             setTimeout(() => {
-              resetConfirmStep = false;
+              confirmReset = false;
               resetBtn.textContent = "Reset Progres";
               resetBtn.classList.remove("clay-pink");
               resetBtn.classList.add("clay-orange");
-            }, 3500);
+            }, 3000);
           } else {
-            resetConfirmStep = false;
+            confirmReset = false;
+            resetBtn.textContent = "Reset Progres";
+            resetBtn.classList.remove("clay-pink");
+            resetBtn.classList.add("clay-orange");
             STATE_GAME.resetAll();
-            resetBtn.textContent = "Berhasil Direset ✓";
-            this.showToast("Progres bintang dan stiker telah diatur ulang.");
+            AUDIO_ENGINE.playBoing();
+            this.showToast("🔄 Semua progres petualangan telah direset.");
+            this.navigateTo("MAP");
           }
         });
       },
 
-      openStickerBook() {
+      openStickerBook(defaultTab = "MILESTONES") {
+        this.passportTab = defaultTab;
         const modal = document.getElementById("modal-stickers");
-        const grid = document.getElementById("sticker-grid");
-
-        grid.innerHTML = DATA_MATERI.stiker.map(st => {
-          const unlocked = STATE_GAME.unlockedStickers.includes(st.id);
-          return `
-            <div class="rounded-3xl p-4 flex flex-col items-center justify-center text-center border-4 transition-transform ${
-              unlocked
-                ? "bg-gradient-to-br from-white via-amber-50 to-sky-50 border-white shadow-lg hover:scale-105 cursor-pointer sticker-unlocked-card"
-                : "bg-slate-200/75 border-slate-300 opacity-65"
-            }" data-name="${st.name}">
-              <div class="text-5xl sm:text-6xl mb-2 drop-shadow ${unlocked ? "" : "grayscale blur-[2px]"}">
-                ${unlocked ? st.emoji : "❓"}
-              </div>
-              <div class="text-xs sm:text-sm font-black ${unlocked ? "text-slate-800" : "text-slate-500"}">
-                ${unlocked ? st.name : "Terkunci"}
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        grid.querySelectorAll(".sticker-unlocked-card").forEach(card => {
-          card.addEventListener("click", (e) => {
-            e.stopPropagation();
-            AUDIO_ENGINE.playPop();
-            card.classList.remove("anim-bounce");
-            void card.offsetWidth;
-            card.classList.add("anim-bounce");
-            AUDIO_ENGINE.speak(`Stiker ${card.getAttribute("data-name")}`);
-          });
-        });
-
+        this.renderPassportContent();
         modal.classList.remove("hidden");
         modal.classList.add("flex");
       },
 
-      showRewardModal(sticker) {
+      renderPassportContent() {
+        const body = document.getElementById("passport-body");
+        const sub = document.getElementById("passport-rank-subtitle");
+        const stCount = document.getElementById("passport-sticker-count");
+        const tabM = document.getElementById("tab-passport-milestones");
+        const tabS = document.getElementById("tab-passport-stickers");
+
+        const rank = STATE_GAME.getExplorerRank();
+        if (sub) sub.textContent = `Peringkat: ${rank.icon} ${rank.title} • ${STATE_GAME.completedStages.length}/16 Tahap Selesai`;
+        if (stCount) stCount.textContent = `${STATE_GAME.unlockedStickers.length}/${DATA_MATERI.stiker.length}`;
+
+        if (this.passportTab === "MILESTONES") {
+          tabM.className = "btn-clay clay-blue px-4 py-2 text-sm sm:text-base flex-1";
+          tabS.className = "btn-clay clay-white px-4 py-2 text-sm sm:text-base flex-1";
+
+          const pct = Math.round((STATE_GAME.completedStages.length / DATA_MATERI.stages.length) * 100);
+          body.innerHTML = `
+            <div class="space-y-4">
+              <!-- Ringkasan Peringkat & Bilah Progres -->
+              <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-amber-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-3xl sm:text-4xl">${rank.icon}</span>
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-500 uppercase">Peringkat Petualang Saat Ini</div>
+                      <div class="text-xl sm:text-2xl font-black text-slate-800">${rank.title}</div>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xl sm:text-2xl font-black text-sky-600">${pct}%</span>
+                    <div class="text-xs font-bold text-slate-500">${STATE_GAME.completedStages.length} / 16 Tahap</div>
+                  </div>
+                </div>
+                <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                  <div class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <!-- 4 Lencana Milestone Pulau -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                ${DATA_MATERI.lencana.map(b => {
+                  const unlocked = STATE_GAME.unlockedBadges.includes(b.id);
+                  return `
+                    <div class="rounded-3xl p-4 border-4 flex items-center gap-3.5 ${
+                      unlocked
+                        ? "bg-gradient-to-br from-white via-amber-50 to-yellow-100 border-white shadow-md"
+                        : "bg-slate-200/70 border-slate-300 opacity-70"
+                    }">
+                      <div class="w-16 h-16 rounded-2xl bg-white/90 flex items-center justify-center text-4xl shadow-inner shrink-0 ${unlocked ? "" : "grayscale"}">
+                        ${unlocked ? b.icon : "🔒"}
+                      </div>
+                      <div class="text-left">
+                        <span class="text-[11px] font-black uppercase px-2 py-0.5 rounded-full ${unlocked ? "bg-amber-300 text-amber-950" : "bg-slate-300 text-slate-600"}">
+                          Lencana ${b.tier} • Tahap ${b.stageId}
+                        </span>
+                        <h4 class="text-base sm:text-lg font-black text-slate-800 mt-0.5">${b.title}</h4>
+                        <p class="text-xs font-bold text-slate-600">${b.desc}</p>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        } else {
+          tabM.className = "btn-clay clay-white px-4 py-2 text-sm sm:text-base flex-1";
+          tabS.className = "btn-clay clay-blue px-4 py-2 text-sm sm:text-base flex-1";
+
+          body.innerHTML = `
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4">
+              ${DATA_MATERI.stiker.map(st => {
+                const unlocked = STATE_GAME.unlockedStickers.includes(st.id);
+                return `
+                  <div class="rounded-3xl p-4 flex flex-col items-center justify-center text-center border-4 transition-transform ${
+                    unlocked
+                      ? "bg-gradient-to-br from-white via-amber-50 to-sky-50 border-white shadow-lg hover:scale-105 cursor-pointer sticker-unlocked-card"
+                      : "bg-slate-200/75 border-slate-300 opacity-65"
+                  }" data-name="${st.name}">
+                    <div class="text-5xl sm:text-6xl mb-2 drop-shadow ${unlocked ? "" : "grayscale blur-[2px]"}">
+                      ${unlocked ? st.emoji : "❓"}
+                    </div>
+                    <div class="text-xs sm:text-sm font-black ${unlocked ? "text-slate-800" : "text-slate-500"}">
+                      ${unlocked ? st.name : "Terkunci"}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+
+          body.querySelectorAll(".sticker-unlocked-card").forEach(card => {
+            card.addEventListener("click", (e) => {
+              e.stopPropagation();
+              AUDIO_ENGINE.playPop();
+              card.classList.remove("anim-bounce");
+              void card.offsetWidth;
+              card.classList.add("anim-bounce");
+              AUDIO_ENGINE.speak(`Stiker ${card.getAttribute("data-name")}`);
+            });
+          });
+        }
+      },
+
+      showInteractiveChestModal() {
+        const chest = STATE_GAME.pendingChest;
+        if (!chest) return;
+
         const modal = document.getElementById("modal-reward");
+        const pill = document.getElementById("reward-badge-pill");
+        const titleEl = document.getElementById("reward-modal-title");
+        const subEl = document.getElementById("reward-modal-sub");
         const display = document.getElementById("reward-sticker-display");
         const nameEl = document.getElementById("reward-sticker-name");
+        const extraEl = document.getElementById("reward-extra-info");
+        const claimBtn = document.getElementById("btn-claim-reward");
+        const dots = document.getElementById("chest-tap-dots");
 
-        display.innerHTML = `<span class="text-7xl drop-shadow-md">${sticker.emoji}</span>`;
-        nameEl.textContent = sticker.name;
+        pill.textContent = `🎁 ${chest.title}`;
+        titleEl.textContent = "Ketuk Petinya 3 Kali!";
+        subEl.textContent = "Sentuh peti harta karun 3D untuk membukanya!";
+        display.innerHTML = SVG_3D_ART.getTreasureChest3D(chest.tier, false, 168);
+        nameEl.textContent = "";
+        extraEl.textContent = "";
+        claimBtn.classList.add("hidden");
+        dots.classList.remove("hidden");
+
+        dots.innerHTML = [1, 2, 3]
+          .map(() => `<span class="w-4 h-4 rounded-full bg-slate-200 border-2 border-white shadow transition-all"></span>`)
+          .join("");
 
         modal.classList.remove("hidden");
         modal.classList.add("flex");
-        AUDIO_ENGINE.speak(`Selamat! Kamu mendapatkan stiker baru: ${sticker.name}!`);
+        AUDIO_ENGINE.speak("Wah, ada peti harta karun! Ayo ketuk petinya tiga kali untuk membuka hadiahmu!");
+      },
+
+      handleChestTap() {
+        const chest = STATE_GAME.pendingChest;
+        if (!chest || chest.opened) return;
+
+        chest.taps += 1;
+        AUDIO_ENGINE.playChestTap(chest.taps);
+
+        const display = document.getElementById("reward-sticker-display");
+        const dots = document.getElementById("chest-tap-dots");
+
+        if (dots) {
+          dots.innerHTML = [1, 2, 3]
+            .map(n => `<span class="w-4 h-4 rounded-full border-2 border-white shadow transition-all ${
+              n <= chest.taps ? "bg-amber-400 scale-125" : "bg-slate-200"
+            }"></span>`)
+            .join("");
+        }
+
+        if (chest.taps < 3) {
+          display.classList.remove("anim-chest-shake");
+          void display.offsetWidth;
+          display.classList.add("anim-chest-shake");
+          const sisa = 3 - chest.taps;
+          document.getElementById("reward-modal-sub").textContent = `Hebat! Ketuk ${sisa} kali lagi!`;
+        } else {
+          chest.opened = true;
+          AUDIO_ENGINE.playFanfare();
+          CONFETTI_ENGINE.launch();
+
+          const titleEl = document.getElementById("reward-modal-title");
+          const subEl = document.getElementById("reward-modal-sub");
+          const nameEl = document.getElementById("reward-sticker-name");
+          const extraEl = document.getElementById("reward-extra-info");
+          const claimBtn = document.getElementById("btn-claim-reward");
+
+          titleEl.textContent = "🎉 Harta Karun Terbuka! 🎉";
+          subEl.textContent = "Kamu mendapatkan hadiah spesial:";
+          dots.classList.add("hidden");
+
+          display.innerHTML = `
+            <div class="relative flex flex-col items-center justify-center anim-bounce">
+              ${SVG_3D_ART.getTreasureChest3D(chest.tier, true, 148)}
+              <div class="absolute -top-2 bg-white/95 rounded-3xl px-4 py-2 shadow-xl border-4 border-amber-300 flex items-center gap-2">
+                <span class="text-5xl">${chest.stickerObj ? chest.stickerObj.emoji : "🌟"}</span>
+                ${chest.badgeObj ? `<span class="text-5xl">${chest.badgeObj.icon}</span>` : ""}
+              </div>
+            </div>
+          `;
+
+          if (chest.badgeObj) {
+            nameEl.textContent = `🏅 Lencana: ${chest.badgeObj.title}`;
+            extraEl.textContent = `+ Stiker Baru: ${chest.stickerObj.name}!`;
+            AUDIO_ENGINE.speak(`Selamat! Kamu membuka Lencana ${chest.badgeObj.title} dan stiker ${chest.stickerObj.name}!`);
+          } else {
+            nameEl.textContent = `Stiker: ${chest.stickerObj.name}`;
+            extraEl.textContent = "Tersimpan otomatis di Buku Stiker!";
+            AUDIO_ENGINE.speak(`Hore! Kamu mendapatkan stiker baru: ${chest.stickerObj.name}!`);
+          }
+
+          claimBtn.classList.remove("hidden");
+        }
       },
 
       openSettingsModal() {
